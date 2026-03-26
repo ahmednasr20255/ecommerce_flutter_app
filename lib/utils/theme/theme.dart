@@ -5,7 +5,7 @@ import 'app_colors.dart';
 import 'text_theme.dart';
 
 /// Light theme configuration for the app.
-final ThemeData LightTheme = ThemeData(
+final ThemeData lightTheme = ThemeData(
   brightness: Brightness.light,
   primaryColor: AppColorsLight.primary,
   scaffoldBackgroundColor: AppColorsLight.scaffoldBackground,
@@ -67,9 +67,9 @@ final ThemeData LightTheme = ThemeData(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(999),
-      side: BorderSide(color: AppColorsLight.border),
+      side: const BorderSide(color: AppColorsLight.border),
     ),
-    labelStyle: TextStyle(
+    labelStyle: const TextStyle(
       fontFamily: 'Poppins',
       color: AppColorsLight.textPrimary,
       fontSize: 13,
@@ -102,7 +102,7 @@ final ThemeData LightTheme = ThemeData(
 );
 
 /// Dark theme configuration for the app.
-final ThemeData DarkTheme = ThemeData(
+final ThemeData darkTheme = ThemeData(
   brightness: Brightness.dark,
   primaryColor: AppColorsDark.primary,
   scaffoldBackgroundColor: AppColorsDark.scaffoldBackground,
@@ -165,9 +165,9 @@ final ThemeData DarkTheme = ThemeData(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(999),
-      side: BorderSide(color: AppColorsDark.border),
+      side: const BorderSide(color: AppColorsDark.border),
     ),
-    labelStyle: TextStyle(
+    labelStyle: const TextStyle(
       fontFamily: 'Poppins',
       color: AppColorsDark.textPrimary,
       fontSize: 13,
