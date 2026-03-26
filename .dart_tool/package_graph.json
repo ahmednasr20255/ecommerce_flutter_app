@@ -12,7 +12,8 @@
         "get",
         "get_storage",
         "http",
-        "intl"
+        "intl",
+        "smooth_page_indicator"
       ],
       "devDependencies": [
         "flutter_lints",
@@ -98,6 +99,13 @@
         "clock",
         "meta",
         "path"
+      ]
+    },
+    {
+      "name": "smooth_page_indicator",
+      "version": "1.2.1",
+      "dependencies": [
+        "flutter"
       ]
     },
     {

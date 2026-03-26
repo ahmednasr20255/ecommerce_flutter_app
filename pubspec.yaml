@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   get: ^4.6.6
+  smooth_page_indicator: ^1.2.0+3
   intl: ^0.19.0
   firebase_core: ^3.6.0
   http: ^1.2.2
@@ -26,5 +27,8 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/onboarding/onboarding1.png
+    - assets/images/onboarding/onboarding2.png
+    - assets/images/onboarding/onboarding3.png
     - assets/icons/
     - assets/fonts/

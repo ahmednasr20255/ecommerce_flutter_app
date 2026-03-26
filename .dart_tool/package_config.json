@@ -326,6 +326,12 @@
       "languageVersion": "3.8"
     },
     {
+      "name": "smooth_page_indicator",
+      "rootUri": "file:///C:/Users/Moustafa_Abdelsalam/AppData/Local/Pub/Cache/hosted/pub.dev/smooth_page_indicator-1.2.1",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "source_span",
       "rootUri": "file:///C:/Users/Moustafa_Abdelsalam/AppData/Local/Pub/Cache/hosted/pub.dev/source_span-1.10.2",
       "packageUri": "lib/",
