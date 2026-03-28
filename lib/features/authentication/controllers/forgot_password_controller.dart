@@ -14,7 +14,7 @@ class ForgotPasswordController extends GetxController {
     return null;
   }
 
-  void submit() {
+  void sendResetEmail() {
     final isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
     Get.snackbar(
@@ -23,7 +23,16 @@ class ForgotPasswordController extends GetxController {
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(16),
     );
-    Get.back();
+    Get.toNamed('/reset-password');
+  }
+
+  void resendEmail() {
+    Get.snackbar(
+      'Password Reset',
+      'Reset email resent.',
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(16),
+    );
   }
 
   @override

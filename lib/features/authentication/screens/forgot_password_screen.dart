@@ -33,12 +33,15 @@ class ForgotPasswordScreen extends GetView<ForgotPasswordController> {
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: controller.validateEmail,
-                  onFieldSubmitted: (_) => controller.submit(),
+                  onFieldSubmitted: (_) => controller.sendResetEmail(),
                 ),
                 const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: controller.submit,
-                  child: const Text('Send reset link'),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: controller.sendResetEmail,
+                    child: const Text('Send reset link'),
+                  ),
                 ),
               ],
             ),
