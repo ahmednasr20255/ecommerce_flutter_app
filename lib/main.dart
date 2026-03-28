@@ -11,6 +11,8 @@ import 'features/authentication/screens/reset_password_screen.dart';
 import 'features/authentication/bindings/verify_email_binding.dart';
 import 'features/authentication/screens/verify_email_screen.dart';
 import 'features/authentication/screens/success_screen.dart';
+import 'features/navigation/bindings/navigation_binding.dart';
+import 'features/navigation/screens/navigation_menu.dart';
 import 'features/onboarding/bindings/onboarding_binding.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'utils/theme/theme.dart';
@@ -64,6 +66,11 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/success',
           page: () => const SuccessScreen(),
+        ),
+        GetPage(
+          name: '/menu',
+          page: () => const NavigationMenu(),
+          binding: NavigationBinding(),
         ),
       ],
     );

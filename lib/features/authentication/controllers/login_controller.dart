@@ -39,12 +39,7 @@ class LoginController extends GetxController {
     final isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
-    Get.snackbar(
-      'Sign In',
-      'Logged in (demo)',
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-    );
+    Get.offAllNamed('/menu');
   }
 
   void goToCreateAccount() {
