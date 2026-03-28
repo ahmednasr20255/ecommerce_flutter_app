@@ -47,7 +47,7 @@ class LoginScreen extends GetView<LoginController> {
               ),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: controller.goToCreateAccount,
+                onPressed: () => Get.toNamed('/signup'),
                 child: const Text('Create Account'),
               ),
               const SizedBox(height: 20),

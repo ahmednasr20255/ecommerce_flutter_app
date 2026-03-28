@@ -39,7 +39,6 @@ class LoginController extends GetxController {
     final isValid = formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
-    // TODO: hook to auth service/repository.
     Get.snackbar(
       'Sign In',
       'Logged in (demo)',
@@ -49,23 +48,11 @@ class LoginController extends GetxController {
   }
 
   void goToCreateAccount() {
-    // TODO: navigate to Sign Up when available.
-    Get.snackbar(
-      'Create Account',
-      'Not implemented yet',
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-    );
+    Get.toNamed('/signup');
   }
 
   void forgotPassword() {
-    // TODO: navigate to Forgot Password flow when available.
-    Get.snackbar(
-      'Forgot Password',
-      'Not implemented yet',
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-    );
+    Get.toNamed('/forgot-password');
   }
 
   void signInWithGoogle() {
