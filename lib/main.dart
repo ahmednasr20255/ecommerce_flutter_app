@@ -7,6 +7,9 @@ import 'features/authentication/bindings/signup_binding.dart';
 import 'features/authentication/screens/signup_screen.dart';
 import 'features/authentication/bindings/forgot_password_binding.dart';
 import 'features/authentication/screens/forgot_password_screen.dart';
+import 'features/authentication/bindings/verify_email_binding.dart';
+import 'features/authentication/screens/verify_email_screen.dart';
+import 'features/authentication/screens/success_screen.dart';
 import 'features/onboarding/bindings/onboarding_binding.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'utils/theme/theme.dart';
@@ -47,6 +50,15 @@ class MyApp extends StatelessWidget {
           name: '/forgot-password',
           page: () => const ForgotPasswordScreen(),
           binding: ForgotPasswordBinding(),
+        ),
+        GetPage(
+          name: '/verify-email',
+          page: () => const VerifyEmailScreen(),
+          binding: VerifyEmailBinding(),
+        ),
+        GetPage(
+          name: '/success',
+          page: () => const SuccessScreen(),
         ),
       ],
     );
