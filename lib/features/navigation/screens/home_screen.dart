@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../common/widgets/containers/t_primary_header_container.dart';
+import '../../../common/widgets/search/t_search_bar.dart';
+import '../../../common/widgets/headings/t_section_heading.dart';
+import '../../home/widgets/horizontal_categories.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -15,6 +18,11 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const TSearchBar(
+                  hintText: 'Search products, brands...',
+                  readOnly: true,
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'Welcome Back!',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -32,13 +40,25 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Text(
-              'Content below the curved header...',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+          const SizedBox(height: 16),
+          const TSectionHeading(
+            title: 'Categories',
+            buttonTitle: 'See All',
+            onPressed: null,
+            padding: EdgeInsets.symmetric(horizontal: 20),
           ),
+          const SizedBox(height: 8),
+          const THorizontalCategories(
+            items: [
+              CategoryItem(label: 'Shoes', icon: Icons.directions_walk_rounded),
+              CategoryItem(label: 'Bags', icon: Icons.shopping_bag_rounded),
+              CategoryItem(label: 'Watches', icon: Icons.watch_rounded),
+              CategoryItem(label: 'Electronics', icon: Icons.devices_rounded),
+              CategoryItem(label: 'Beauty', icon: Icons.brush_rounded),
+              CategoryItem(label: 'Sports', icon: Icons.sports_soccer_rounded),
+            ],
+          ),
+          const SizedBox(height: 20),
         ],
       ),
     );
