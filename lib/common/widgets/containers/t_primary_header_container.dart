@@ -40,14 +40,17 @@ class TPrimaryHeaderContainer extends StatelessWidget {
                 backgroundColor: colorScheme.secondaryContainer.withValues(alpha: 0.25),
               ),
             ),
-            // Content padding
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 40, 20, 60),
-              child: DefaultTextStyle(
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: colorScheme.onPrimary,
-                    ),
-                child: child,
+            // Content padding with Material ancestor for ink & inputs
+            Material(
+              color: Colors.transparent,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 40, 20, 60),
+                child: DefaultTextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: colorScheme.onPrimary,
+                      ),
+                  child: child,
+                ),
               ),
             ),
           ],
