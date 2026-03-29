@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/navigation_controller.dart';
+import '../../../common/widgets/appbar/appbar.dart';
+import '../../../common/widgets/icons/cart_counter_icon.dart';
 import 'home_screen.dart';
 import 'store_screen.dart';
 import 'wishlist_screen.dart';
@@ -22,6 +24,26 @@ class NavigationMenu extends GetView<NavigationController> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: TFAppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Home',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            Text(
+              'Welcome back',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        actions: const [
+          TCartCounterIcon(count: 3),
+        ],
+      ),
       body: Obx(
         () => IndexedStack(
           index: controller.selectedIndex.value,
