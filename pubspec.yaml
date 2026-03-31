@@ -29,6 +29,13 @@ flutter:
   assets:
     - assets/images/
     - assets/images/banners/
+    - assets/images/products/
+    - assets/images/products/clothes/
+    - assets/images/products/shoes/
+    - assets/images/products/accessories/
+    - assets/images/products/electronics/
+    - assets/images/products/Beauty/
+    - assets/images/products/sports/
     - assets/images/onboarding/onboarding1.png
     - assets/images/onboarding/onboarding2.png
     - assets/images/onboarding/onboarding3.png

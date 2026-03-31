@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../common/widgets/containers/t_primary_header_container.dart';
 import '../../../common/widgets/search/t_search_bar.dart';
 import '../../../common/widgets/headings/t_section_heading.dart';
+import '../../../common/widgets/layouts/grid_layout.dart';
+import '../../../common/widgets/products/product_card.dart';
+import '../../home/screens/products_screen.dart';
 import '../../home/widgets/horizontal_categories.dart';
 import '../../home/controllers/home_controller.dart';
 import '../../home/widgets/home_carousel.dart';
@@ -13,7 +16,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(HomeController());
+    final controller = Get.put(HomeController());
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,7 +53,7 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 16),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: const THomeCarousel(
+            child: THomeCarousel(
               images: [
                 'assets/images/banners/banner1.jpg',
                 'assets/images/banners/banner2.jpg',
@@ -66,15 +69,93 @@ class HomeScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 20),
           ),
           const SizedBox(height: 8),
-          const THorizontalCategories(
+          THorizontalCategories(
             items: [
-              CategoryItem(label: 'Shoes', icon: Icons.directions_walk_rounded),
-              CategoryItem(label: 'Bags', icon: Icons.shopping_bag_rounded),
-              CategoryItem(label: 'Watches', icon: Icons.watch_rounded),
-              CategoryItem(label: 'Electronics', icon: Icons.devices_rounded),
-              CategoryItem(label: 'Beauty', icon: Icons.brush_rounded),
-              CategoryItem(label: 'Sports', icon: Icons.sports_soccer_rounded),
+              CategoryItem(
+                label: 'Clothes',
+                icon: Icons.checkroom_rounded,
+                onTap: () => Get.to(
+                  () => const ProductsScreen(category: 'Clothes'),
+                ),
+              ),
+              CategoryItem(
+                label: 'Shoes',
+                icon: Icons.directions_walk_rounded,
+                onTap: () => Get.to(
+                  () => const ProductsScreen(category: 'Shoes'),
+                ),
+              ),
+              CategoryItem(
+                label: 'Accessories',
+                icon: Icons.watch_rounded,
+                onTap: () => Get.to(
+                  () => const ProductsScreen(category: 'Accessories'),
+                ),
+              ),
+              CategoryItem(
+                label: 'Electronics',
+                icon: Icons.devices_rounded,
+                onTap: () => Get.to(
+                  () => const ProductsScreen(category: 'Electronics'),
+                ),
+              ),
+              CategoryItem(
+                label: 'Beauty',
+                icon: Icons.brush_rounded,
+                onTap: () => Get.to(
+                  () => const ProductsScreen(category: 'Beauty'),
+                ),
+              ),
+              CategoryItem(
+                label: 'Sports',
+                icon: Icons.sports_soccer_rounded,
+                onTap: () => Get.to(
+                  () => const ProductsScreen(category: 'Sports'),
+                ),
+              ),
             ],
+          ),
+          const SizedBox(height: 16),
+          Obx(
+            () => TSectionHeading(
+              title: '${controller.selectedCategory.value} Products',
+              buttonTitle: 'View All',
+              onPressed: null,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Obx(() {
+              final images = controller.currentCategoryImages;
+              if (images.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: Text(
+                      'No products available in ${controller.selectedCategory.value}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                );
+              }
+              return TGridLayout(
+                itemCount: images.length,
+                itemBuilder: (_, index) {
+                  final image = images[index];
+                  final folder =
+                      controller.selectedCategory.value.toLowerCase();
+                  return TProductCardVertical(
+                    title: '${folder}_product_${index + 1}',
+                    brand: '${controller.selectedCategory.value} Brand',
+                    price: 20.0,
+                    image: image,
+                    discountText: '-10%',
+                  );
+                },
+              );
+            }),
           ),
           const SizedBox(height: 20),
         ],
