@@ -32,6 +32,12 @@
       "languageVersion": "3.1"
     },
     {
+      "name": "carousel_slider",
+      "rootUri": "file:///C:/Users/Moustafa_Abdelsalam/AppData/Local/Pub/Cache/hosted/pub.dev/carousel_slider-5.1.2",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "characters",
       "rootUri": "file:///C:/Users/Moustafa_Abdelsalam/AppData/Local/Pub/Cache/hosted/pub.dev/characters-1.4.0",
       "packageUri": "lib/",

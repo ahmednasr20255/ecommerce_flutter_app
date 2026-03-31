@@ -4,12 +4,16 @@ import '../../../common/widgets/containers/t_primary_header_container.dart';
 import '../../../common/widgets/search/t_search_bar.dart';
 import '../../../common/widgets/headings/t_section_heading.dart';
 import '../../home/widgets/horizontal_categories.dart';
+import '../../home/controllers/home_controller.dart';
+import '../../home/widgets/home_carousel.dart';
+import 'package:get/get.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    Get.put(HomeController());
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -34,13 +38,27 @@ class HomeScreen extends StatelessWidget {
                 Text(
                   'Discover our latest products and offers.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.85),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onPrimary
+                            .withValues(alpha: 0.85),
                       ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: const THomeCarousel(
+              images: [
+                'assets/images/banners/banner1.jpg',
+                'assets/images/banners/banner2.jpg',
+                'assets/images/banners/banner3.jpg',
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           const TSectionHeading(
             title: 'Categories',
             buttonTitle: 'See All',
@@ -64,4 +82,3 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
