@@ -11,11 +11,12 @@ import 'features/authentication/screens/reset_password_screen.dart';
 import 'features/authentication/bindings/verify_email_binding.dart';
 import 'features/authentication/screens/verify_email_screen.dart';
 import 'features/authentication/screens/success_screen.dart';
+import 'features/home/bindings/home_binding.dart';
 import 'features/navigation/bindings/navigation_binding.dart';
 import 'features/navigation/screens/navigation_menu.dart';
-import 'features/navigation/screens/home_scaffold.dart';
 import 'features/onboarding/bindings/onboarding_binding.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
+import 'features/shop/bindings/shop_binding.dart';
 import 'utils/theme/theme.dart';
 
 void main() {
@@ -71,11 +72,20 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/menu',
           page: () => const NavigationMenu(),
-          binding: NavigationBinding(),
+          bindings: [
+            NavigationBinding(),
+            HomeBinding(),
+            ShopBinding(),
+          ],
         ),
         GetPage(
           name: '/home',
-          page: () => const HomeScaffold(),
+          page: () => const NavigationMenu(),
+          bindings: [
+            NavigationBinding(),
+            HomeBinding(),
+            ShopBinding(),
+          ],
         ),
       ],
     );

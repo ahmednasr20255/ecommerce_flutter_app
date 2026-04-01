@@ -5,18 +5,17 @@ import '../../../common/widgets/search/t_search_bar.dart';
 import '../../../common/widgets/headings/t_section_heading.dart';
 import '../../../common/widgets/layouts/grid_layout.dart';
 import '../../../common/widgets/products/product_card.dart';
+import '../../home/controllers/home_controller.dart';
 import '../../home/screens/products_screen.dart';
 import '../../home/widgets/horizontal_categories.dart';
-import '../../home/controllers/home_controller.dart';
 import '../../home/widgets/home_carousel.dart';
 import 'package:get/get.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends GetView<HomeController> {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(HomeController());
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -25,9 +24,9 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const TSearchBar(
+                TSearchBar(
                   hintText: 'Search products, brands...',
-                  readOnly: true,
+                  onChanged: controller.onSearchChanged,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -116,45 +115,40 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Obx(
-            () => TSectionHeading(
-              title: '${controller.selectedCategory.value} Products',
-              buttonTitle: 'View All',
-              onPressed: null,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-            ),
+          const TSectionHeading(
+            title: 'Popular Products',
+            buttonTitle: 'View All',
+            onPressed: null,
+            padding: EdgeInsets.symmetric(horizontal: 20),
           ),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Obx(() {
-              final images = controller.currentCategoryImages;
-              if (images.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Center(
-                    child: Text(
-                      'No products available in ${controller.selectedCategory.value}',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                );
-              }
-              return TGridLayout(
-                itemCount: images.length,
-                itemBuilder: (_, index) {
-                  final image = images[index];
-                  final folder =
-                      controller.selectedCategory.value.toLowerCase();
-                  return TProductCardVertical(
-                    title: '${folder}_product_${index + 1}',
-                    brand: '${controller.selectedCategory.value} Brand',
-                    price: 20.0,
-                    image: image,
-                    discountText: '-10%',
-                  );
-                },
-              );
+              final filteredProducts = controller.filteredProducts;
+              return filteredProducts.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Center(
+                        child: Text(
+                          'No products found for "${controller.searchQuery.value}"',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    )
+                  : TGridLayout(
+                      itemCount: filteredProducts.length,
+                      itemBuilder: (_, index) {
+                        final product = filteredProducts[index];
+                        return TProductCardVertical(
+                          title: product['title'] as String,
+                          brand: product['brand'] as String,
+                          price: product['price'] as double,
+                          image: product['image'] as String,
+                          discountText: product['discount'] as String,
+                        );
+                      },
+                    );
             }),
           ),
           const SizedBox(height: 20),
