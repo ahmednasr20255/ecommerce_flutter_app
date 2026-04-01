@@ -13,7 +13,7 @@ class StoreScreen extends GetView<ShopController> {
     final theme = Theme.of(context);
 
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
           return [
@@ -41,8 +41,18 @@ class StoreScreen extends GetView<ShopController> {
                         const SizedBox(height: 16),
                         StoreSearchWidget(
                           hintText: 'Search brands in store',
-                          onChanged: controller.onSearchChanged,
-                          onSubmitted: controller.onSearchChanged,
+                          onChanged: (value) {
+                            controller.onSearchChanged(value);
+                          },
+                          onSubmitted: (value) {
+                            controller.onSearchChanged(value);
+                            final tabController =
+                                DefaultTabController.of(context);
+                            final idx = controller.categoryIndexForBrand(value);
+                            if (idx != null && idx != tabController.index) {
+                              tabController.animateTo(idx);
+                            }
+                          },
                         ),
                       ],
                     ),
@@ -52,6 +62,7 @@ class StoreScreen extends GetView<ShopController> {
               bottom: const TabBar(
                 isScrollable: true,
                 tabs: [
+                  Tab(text: 'All'),
                   Tab(text: 'Clothes'),
                   Tab(text: 'Electronics'),
                   Tab(text: 'Shoes'),
@@ -66,38 +77,45 @@ class StoreScreen extends GetView<ShopController> {
           return TabBarView(
             children: [
               CategoryTab(
+                category: 'All',
+                brandName: 'All',
+                showcaseImages: const [],
+                products: controller.filteredProductsFor('All'),
+                showcaseBrands: controller.brandsForCategory('All'),
+              ),
+              CategoryTab(
                 category: 'Clothes',
                 brandName: 'Clothes',
                 showcaseImages: controller.showcaseFor('Clothes'),
-                products: controller.productsFor('Clothes'),
+                products: controller.filteredProductsFor('Clothes'),
                 showcaseBrands: controller.brandsForCategory('Clothes'),
               ),
               CategoryTab(
                 category: 'Electronics',
                 brandName: 'Electronics',
                 showcaseImages: controller.showcaseFor('Electronics'),
-                products: controller.productsFor('Electronics'),
+                products: controller.filteredProductsFor('Electronics'),
                 showcaseBrands: controller.brandsForCategory('Electronics'),
               ),
               CategoryTab(
                 category: 'Shoes',
                 brandName: 'Shoes',
                 showcaseImages: controller.showcaseFor('Shoes'),
-                products: controller.productsFor('Shoes'),
+                products: controller.filteredProductsFor('Shoes'),
                 showcaseBrands: controller.brandsForCategory('Shoes'),
               ),
               CategoryTab(
                 category: 'Beauty',
                 brandName: 'Beauty',
                 showcaseImages: controller.showcaseFor('Beauty'),
-                products: controller.productsFor('Beauty'),
+                products: controller.filteredProductsFor('Beauty'),
                 showcaseBrands: controller.brandsForCategory('Beauty'),
               ),
               CategoryTab(
                 category: 'Furniture',
                 brandName: 'Furniture',
                 showcaseImages: controller.showcaseFor('Furniture'),
-                products: controller.productsFor('Furniture'),
+                products: controller.filteredProductsFor('Furniture'),
                 showcaseBrands: controller.brandsForCategory('Furniture'),
               ),
             ],

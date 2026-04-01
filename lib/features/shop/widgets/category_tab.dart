@@ -27,6 +27,17 @@ class CategoryTab extends StatelessWidget {
     final primaryBrandName = showcaseBrands.isNotEmpty
         ? (showcaseBrands.first['name'] as String)
         : brandName;
+    final Set<String> selectedBrandNames = {
+      for (final b in showcaseBrands) (b['name'] as String)
+    }.map((e) => e.toLowerCase()).toSet();
+    final List<String> filteredShowcaseImages = products
+        .where((p) =>
+            selectedBrandNames.isEmpty ||
+            selectedBrandNames.contains((p['brand'] as String).toLowerCase()))
+        .map((p) => p['image'] as String)
+        .toList();
+    final List<String> effectiveShowcase =
+        filteredShowcaseImages.isNotEmpty ? filteredShowcaseImages : showcaseImages;
 
     return ListView(
       shrinkWrap: true,
@@ -74,11 +85,11 @@ class CategoryTab extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(
-          children: List.generate(showcaseImages.length, (index) {
-            final img = showcaseImages[index];
+          children: List.generate(effectiveShowcase.length, (index) {
+            final img = effectiveShowcase[index];
             return Expanded(
               child: Container(
-                margin: EdgeInsets.only(right: index == showcaseImages.length - 1 ? 0 : 8),
+                margin: EdgeInsets.only(right: index == effectiveShowcase.length - 1 ? 0 : 8),
                 height: 64,
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest,

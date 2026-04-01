@@ -53,14 +53,14 @@ class ShopController extends GetxController {
     'Clothes': [
       {
         'title': 'Blue T-Shirt',
-        'brand': 'Fashion Co.',
+        'brand': 'Zara',
         'price': 25.0,
         'image': 'assets/images/products/clothes/clothes_1.png',
         'discount': '-20%',
       },
       {
         'title': 'Red Dress',
-        'brand': 'Fashion Co.',
+        'brand': 'H&M',
         'price': 50.0,
         'image': 'assets/images/products/clothes/clothes_2.png',
         'discount': '-15%',
@@ -78,7 +78,7 @@ class ShopController extends GetxController {
     'Shoes': [
       {
         'title': 'Sneakers',
-        'brand': 'Sneaker Brand',
+        'brand': 'Nike',
         'price': 80.0,
         'image': 'assets/images/products/shoes/shoes_1.png',
         'discount': '-30%',
@@ -125,6 +125,60 @@ class ShopController extends GetxController {
     return brandShowcaseImages[category] ?? const [];
   }
 
+  static const List<String> tabCategories = [
+    'All',
+    'Clothes',
+    'Electronics',
+    'Shoes',
+    'Beauty',
+    'Furniture',
+  ];
+
+  List<Map<String, dynamic>> allProducts() {
+    return productsByCategory.values.expand((list) => list).toList();
+  }
+
+  String? categoryForBrand(String brandName) {
+    for (final entry in brandNamesByCategory.entries) {
+      if (entry.value.any((b) => b.toLowerCase() == brandName.toLowerCase())) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
+  int? categoryIndexForBrand(String brandName) {
+    final category = categoryForBrand(brandName);
+    if (category == null) return null;
+    final index = tabCategories.indexOf(category);
+    return index >= 0 ? index : null;
+  }
+
+  List<Map<String, dynamic>> filteredProductsFor(String category) {
+    final products = category == 'All' ? allProducts() : productsFor(category);
+    final q = searchQuery.value.trim().toLowerCase();
+    if (q.isEmpty) return products;
+    // If query matches a known brand in this category, filter by brand strictly
+    final catBrands = category == 'All'
+        ? brands.map((b) => b['name'] as String).toList()
+        : (brandNamesByCategory[category] ?? const <String>[]);
+    final matchedBrand = catBrands.firstWhere(
+      (b) => b.toLowerCase().contains(q),
+      orElse: () => '',
+    );
+    if (matchedBrand.isNotEmpty) {
+      return products.where((p) {
+        return (p['brand'] as String).toLowerCase() == matchedBrand.toLowerCase();
+      }).toList();
+    }
+    // Otherwise broad text filter on title/brand
+    return products.where((p) {
+      final title = (p['title'] as String).toLowerCase();
+      final brand = (p['brand'] as String).toLowerCase();
+      return title.contains(q) || brand.contains(q);
+    }).toList();
+  }
+
   List<Map<String, dynamic>> get filteredBrands {
     final query = searchQuery.value.trim().toLowerCase();
     if (query.isEmpty) return brands;
@@ -135,6 +189,9 @@ class ShopController extends GetxController {
   }
 
   List<Map<String, dynamic>> brandsForCategory(String category) {
+    if (category == 'All') {
+      return filteredBrands;
+    }
     final allowed = brandNamesByCategory[category] ?? const <String>[];
     final query = searchQuery.value.trim().toLowerCase();
     return brands.where((b) {
