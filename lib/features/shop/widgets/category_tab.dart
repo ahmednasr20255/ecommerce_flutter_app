@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+
+import '../../../common/widgets/layouts/grid_layout.dart';
+import '../../../common/widgets/products/product_card.dart';
+import 'brand_card.dart';
+
+class CategoryTab extends StatelessWidget {
+  const CategoryTab({
+    super.key,
+    required this.category,
+    required this.brandName,
+    required this.showcaseImages,
+    required this.products,
+    required this.showcaseBrands,
+  });
+
+  final String category;
+  final String brandName;
+  final List<String> showcaseImages;
+  final List<Map<String, dynamic>> products;
+  final List<Map<String, dynamic>> showcaseBrands;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final primaryBrandName = showcaseBrands.isNotEmpty
+        ? (showcaseBrands.first['name'] as String)
+        : brandName;
+
+    return ListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      children: [
+        Text(
+          'Featured Brands',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (showcaseBrands.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: Text(
+                'No brands available',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          )
+        else
+          TGridLayout(
+            itemCount: showcaseBrands.length,
+            mainAxisExtent: 102,
+            itemBuilder: (_, index) {
+              final b = showcaseBrands[index];
+              return BrandCard(
+                brandName: b['name'] as String,
+                productsCount: b['products'] as int,
+                imagePath: b['image'] as String,
+              );
+            },
+          ),
+        const SizedBox(height: 8),
+        Text(
+          '$primaryBrandName Showcase',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: List.generate(showcaseImages.length, (index) {
+            final img = showcaseImages[index];
+            return Expanded(
+              child: Container(
+                margin: EdgeInsets.only(right: index == showcaseImages.length - 1 ? 0 : 8),
+                height: 64,
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  img,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.image_not_supported_outlined,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          '$category Products',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (products.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'No products available in $category',
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          )
+        else
+          TGridLayout(
+            itemCount: products.length,
+            itemBuilder: (_, index) {
+              final p = products[index];
+              return TProductCardVertical(
+                title: p['title'] as String,
+                brand: p['brand'] as String,
+                price: p['price'] as double,
+                image: p['image'] as String,
+                discountText: p['discount'] as String,
+              );
+            },
+          ),
+      ],
+    );
+  }
+}

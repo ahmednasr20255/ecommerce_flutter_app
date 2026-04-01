@@ -25,7 +25,7 @@ class HomeScreen extends GetView<HomeController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TSearchBar(
-                  hintText: 'Search products, brands...',
+                  hintText: 'Search products',
                   onChanged: controller.onSearchChanged,
                 ),
                 const SizedBox(height: 16),
