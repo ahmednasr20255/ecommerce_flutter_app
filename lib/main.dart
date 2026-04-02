@@ -13,6 +13,7 @@ import 'features/authentication/screens/verify_email_screen.dart';
 import 'features/authentication/screens/success_screen.dart';
 import 'features/home/bindings/home_binding.dart';
 import 'features/navigation/bindings/navigation_binding.dart';
+import 'features/profile/bindings/profile_binding.dart';
 import 'features/navigation/screens/navigation_menu.dart';
 import 'features/onboarding/bindings/onboarding_binding.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
@@ -79,6 +80,7 @@ class MyApp extends StatelessWidget {
             HomeBinding(),
             ShopBinding(),
             WishlistBinding(),
+            ProfileBinding(),
           ],
         ),
         GetPage(
@@ -89,6 +91,7 @@ class MyApp extends StatelessWidget {
             HomeBinding(),
             ShopBinding(),
             WishlistBinding(),
+            ProfileBinding(),
           ],
         ),
         GetPage(

@@ -6,7 +6,7 @@ import '../../../common/widgets/appbar/home_appbar.dart';
 import 'home_screen.dart';
 import '../../shop/screens/store_screen.dart';
 import '../../shop/screens/wishlist_screen.dart';
-import 'profile_screen.dart';
+import '../../profile/screens/profile_screen.dart';
 
 class NavigationMenu extends GetView<NavigationController> {
   const NavigationMenu({super.key});
