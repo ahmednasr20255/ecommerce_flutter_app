@@ -137,6 +137,7 @@ class CategoryTab extends StatelessWidget {
                 price: p['price'] as double,
                 image: p['image'] as String,
                 discountText: p['discount'] as String,
+                productData: p,
               );
             },
           ),

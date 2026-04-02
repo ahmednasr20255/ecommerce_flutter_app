@@ -146,6 +146,7 @@ class HomeScreen extends GetView<HomeController> {
                           price: product['price'] as double,
                           image: product['image'] as String,
                           discountText: product['discount'] as String,
+                          productData: product,
                         );
                       },
                     );

@@ -17,6 +17,8 @@ import 'features/navigation/screens/navigation_menu.dart';
 import 'features/onboarding/bindings/onboarding_binding.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/shop/bindings/shop_binding.dart';
+import 'features/shop/bindings/wishlist_binding.dart';
+import 'features/shop/screens/wishlist_screen.dart';
 import 'utils/theme/theme.dart';
 
 void main() {
@@ -76,6 +78,7 @@ class MyApp extends StatelessWidget {
             NavigationBinding(),
             HomeBinding(),
             ShopBinding(),
+            WishlistBinding(),
           ],
         ),
         GetPage(
@@ -85,7 +88,13 @@ class MyApp extends StatelessWidget {
             NavigationBinding(),
             HomeBinding(),
             ShopBinding(),
+            WishlistBinding(),
           ],
+        ),
+        GetPage(
+          name: '/wishlist',
+          page: () => const WishlistScreen(),
+          binding: WishlistBinding(),
         ),
       ],
     );

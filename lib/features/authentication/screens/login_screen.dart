@@ -31,7 +31,7 @@ class LoginScreen extends GetView<LoginController> {
                     backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
                     foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
                   ),
-                  onPressed: () => Get.toNamed('/menu'),
+                  onPressed: () => Get.offAllNamed('/menu'),
                   child: const Text('Go to Home (Debug)'),
                 ),
                 const SizedBox(height: 8),

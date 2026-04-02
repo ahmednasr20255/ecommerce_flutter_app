@@ -183,6 +183,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   price: product['price'] as double,
                   image: product['image'] as String,
                   discountText: product['discount'] as String,
+                  productData: product,
                 );
               },
             ),

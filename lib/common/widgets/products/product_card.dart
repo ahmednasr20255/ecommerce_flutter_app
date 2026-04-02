@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../features/shop/controllers/wishlist_controller.dart';
+import '../../../utils/helpers/helpers.dart';
 
 class TProductCardVertical extends StatelessWidget {
   const TProductCardVertical({
@@ -9,6 +13,7 @@ class TProductCardVertical extends StatelessWidget {
     required this.image,
     this.discountText = '-25%',
     this.isFavorite = false,
+    this.productData,
     this.onAddToCart,
     this.onFavoriteTap,
   });
@@ -19,6 +24,8 @@ class TProductCardVertical extends StatelessWidget {
   final String image;
   final String discountText;
   final bool isFavorite;
+  /// When set and [WishlistController] is registered, heart state syncs with wishlist.
+  final Map<String, dynamic>? productData;
   final VoidCallback? onAddToCart;
   final VoidCallback? onFavoriteTap;
 
@@ -88,14 +95,7 @@ class TProductCardVertical extends StatelessWidget {
                   child: Material(
                     color: colorScheme.surface.withValues(alpha: 0.9),
                     shape: const CircleBorder(),
-                    child: IconButton(
-                      onPressed: onFavoriteTap,
-                      icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? colorScheme.error : colorScheme.onSurfaceVariant,
-                        size: 18,
-                      ),
-                    ),
+                    child: _buildFavoriteIconButton(colorScheme),
                   ),
                 ),
               ],
@@ -159,6 +159,32 @@ class TProductCardVertical extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFavoriteIconButton(ColorScheme colorScheme) {
+    if (productData != null && Get.isRegistered<WishlistController>()) {
+      final data = productData!;
+      return Obx(() {
+        final wc = Get.find<WishlistController>();
+        final fav = wc.isFavorite(data);
+        return IconButton(
+          onPressed: onFavoriteTap ?? () => wc.toggleFavorite(data),
+          icon: Icon(
+            fav ? Icons.favorite : Icons.favorite_border,
+            color: fav ? colorScheme.error : colorScheme.onSurfaceVariant,
+            size: 18,
+          ),
+        );
+      });
+    }
+    return IconButton(
+      onPressed: onFavoriteTap ?? () => Helpers.openWishlist(),
+      icon: Icon(
+        isFavorite ? Icons.favorite : Icons.favorite_border,
+        color: isFavorite ? colorScheme.error : colorScheme.onSurfaceVariant,
+        size: 18,
       ),
     );
   }
