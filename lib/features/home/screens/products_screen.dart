@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 import '../../../common/widgets/layouts/grid_layout.dart';
 import '../../../common/widgets/products/product_card.dart';
+import '../../product/screens/product_detail_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({
@@ -184,6 +186,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   image: product['image'] as String,
                   discountText: product['discount'] as String,
                   productData: product,
+                  onTap: () => Get.to(
+                    () => ProductDetailScreen.fromProduct(product),
+                  ),
                 );
               },
             ),

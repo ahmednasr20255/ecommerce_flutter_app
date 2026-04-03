@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../common/widgets/layouts/grid_layout.dart';
 import '../../../common/widgets/products/product_card.dart';
+import '../../product/screens/product_detail_screen.dart';
 import 'brand_card.dart';
 
 class CategoryTab extends StatelessWidget {
@@ -138,6 +140,9 @@ class CategoryTab extends StatelessWidget {
                 image: p['image'] as String,
                 discountText: p['discount'] as String,
                 productData: p,
+                onTap: () => Get.to(
+                  () => ProductDetailScreen.fromProduct(p),
+                ),
               );
             },
           ),

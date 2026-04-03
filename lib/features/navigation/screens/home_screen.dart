@@ -9,6 +9,7 @@ import '../../home/controllers/home_controller.dart';
 import '../../home/screens/products_screen.dart';
 import '../../home/widgets/horizontal_categories.dart';
 import '../../home/widgets/home_carousel.dart';
+import '../../product/screens/product_detail_screen.dart';
 import 'package:get/get.dart';
 
 class HomeScreen extends GetView<HomeController> {
@@ -147,6 +148,9 @@ class HomeScreen extends GetView<HomeController> {
                           image: product['image'] as String,
                           discountText: product['discount'] as String,
                           productData: product,
+                          onTap: () => Get.to(
+                            () => ProductDetailScreen.fromProduct(product),
+                          ),
                         );
                       },
                     );

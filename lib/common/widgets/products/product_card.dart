@@ -14,6 +14,7 @@ class TProductCardVertical extends StatelessWidget {
     this.discountText = '-25%',
     this.isFavorite = false,
     this.productData,
+    this.onTap,
     this.onAddToCart,
     this.onFavoriteTap,
   });
@@ -26,6 +27,7 @@ class TProductCardVertical extends StatelessWidget {
   final bool isFavorite;
   /// When set and [WishlistController] is registered, heart state syncs with wishlist.
   final Map<String, dynamic>? productData;
+  final VoidCallback? onTap;
   final VoidCallback? onAddToCart;
   final VoidCallback? onFavoriteTap;
 
@@ -34,21 +36,18 @@ class TProductCardVertical extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
+    return Material(
+      color: colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      elevation: 1.5,
+      shadowColor: colorScheme.shadow.withValues(alpha: 0.12),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Expanded(
             child: Stack(
               children: [
@@ -159,6 +158,7 @@ class TProductCardVertical extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
