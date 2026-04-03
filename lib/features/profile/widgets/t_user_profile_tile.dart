@@ -6,12 +6,15 @@ class TUserProfileTile extends StatelessWidget {
     super.key,
     required this.userName,
     required this.userEmail,
+    this.imageAsset,
     this.imageProvider,
     this.onEditPressed,
   });
 
   final String userName;
   final String userEmail;
+  /// Local asset path, e.g. `assets/images/profile/user_profile.png` (listed in `pubspec.yaml`).
+  final String? imageAsset;
   final ImageProvider? imageProvider;
   final VoidCallback? onEditPressed;
 
@@ -27,13 +30,7 @@ class TUserProfileTile extends StatelessWidget {
           radius: 36,
           backgroundColor: colorScheme.onPrimary.withValues(alpha: 0.18),
           foregroundImage: imageProvider,
-          child: imageProvider == null
-              ? Icon(
-                  Icons.person_rounded,
-                  size: 40,
-                  color: colorScheme.onPrimary,
-                )
-              : null,
+          child: imageProvider != null ? null : _buildAvatarContent(colorScheme),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -71,6 +68,31 @@ class TUserProfileTile extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget? _buildAvatarContent(ColorScheme colorScheme) {
+    if (imageProvider != null) return null;
+    final path = imageAsset;
+    if (path != null && path.isNotEmpty) {
+      return ClipOval(
+        child: Image.asset(
+          path,
+          width: 72,
+          height: 72,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Icon(
+            Icons.person_rounded,
+            size: 40,
+            color: colorScheme.onPrimary,
+          ),
+        ),
+      );
+    }
+    return Icon(
+      Icons.person_rounded,
+      size: 40,
+      color: colorScheme.onPrimary,
     );
   }
 }

@@ -28,6 +28,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/profile/
     - assets/images/banners/
     - assets/images/products/
     - assets/images/products/clothes/

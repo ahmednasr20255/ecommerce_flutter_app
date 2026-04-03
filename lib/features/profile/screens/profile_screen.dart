@@ -23,6 +23,7 @@ class ProfileScreen extends GetView<ProfileController> {
               child: TUserProfileTile(
                 userName: controller.userName,
                 userEmail: controller.userEmail,
+                imageAsset: ProfileController.profileImageAsset,
                 onEditPressed: () {},
               ),
             ),

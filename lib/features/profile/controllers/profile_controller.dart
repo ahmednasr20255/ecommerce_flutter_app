@@ -4,6 +4,9 @@ class ProfileController extends GetxController {
   final String userName = 'Ahmed Nasr';
   final String userEmail = 'ahmednasr202223@gmail.com';
 
+  /// Add `assets/images/profile/user_profile.png` (or any image) to show a circular avatar.
+  static const String profileImageAsset = 'assets/images/profile/user_profile.png';
+
   final RxBool notificationsEnabled = true.obs;
   final RxBool darkModeEnabled = false.obs;
 
