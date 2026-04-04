@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../shop/controllers/wishlist_controller.dart';
+import '../widgets/t_expandable_product_description.dart';
+import '../widgets/t_product_detail_bottom_bar.dart';
 import '../widgets/t_product_image_slider.dart';
 import '../widgets/t_product_meta_data.dart';
+import '../widgets/t_product_reviews_section.dart';
 import '../widgets/t_rating_and_share.dart';
+import '../widgets/t_variation_choice_chips_section.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
@@ -19,6 +23,9 @@ class ProductDetailScreen extends StatefulWidget {
     this.rating = 4.5,
     this.reviewCount = 128,
     this.productData,
+    this.description,
+    this.colorOptions,
+    this.sizeOptions,
   });
 
   final String title;
@@ -31,11 +38,48 @@ class ProductDetailScreen extends StatefulWidget {
   final double rating;
   final int? reviewCount;
   final Map<String, dynamic>? productData;
+  final String? description;
+  final List<String>? colorOptions;
+  final List<String>? sizeOptions;
+
+  static const List<String> _defaultColors = ['Black', 'Navy', 'Graphite', 'White'];
+  static const List<String> _defaultSizes = ['S', 'M', 'L', 'XL'];
+
+  static const String _defaultDescription =
+      'Designed for everyday comfort and lasting quality. This piece features a tailored fit, '
+      'breathable fabric, and refined finishing that works from casual outings to smart-casual '
+      'occasions. Pair it with your favorite sneakers or dress it up with loafers. '
+      'Machine wash cold with like colors; tumble dry low. Imported. '
+      'Our commitment: if you are not satisfied, contact support within 30 days for a hassle-free return.';
+
+  static List<ProductReviewItem> _defaultReviews() => const [
+        ProductReviewItem(
+          userName: 'Sarah K.',
+          comment:
+              'Exactly as pictured — fabric feels premium and the fit is true to size. Shipping was quick!',
+          rating: 5,
+          dateLabel: '2 days ago',
+        ),
+        ProductReviewItem(
+          userName: 'James L.',
+          comment: 'Solid quality for the price. Would buy again in another color.',
+          rating: 4,
+          dateLabel: '1 week ago',
+        ),
+        ProductReviewItem(
+          userName: 'Maya R.',
+          comment: 'Nice details and comfortable all day. Packaging was eco-friendly too.',
+          rating: 5,
+          dateLabel: '2 weeks ago',
+        ),
+      ];
 
   /// Builds detail view from a catalog `product` map (`title`, `brand`, `price`, `image`, `discount`, etc.).
   factory ProductDetailScreen.fromProduct(Map<String, dynamic> product) {
     final image = product['image'] as String;
     final discount = product['discount'] as String? ?? '';
+    final colors = (product['colors'] as List<dynamic>?)?.cast<String>();
+    final sizes = (product['sizes'] as List<dynamic>?)?.cast<String>();
     return ProductDetailScreen(
       title: product['title'] as String,
       brand: product['brand'] as String,
@@ -47,6 +91,9 @@ class ProductDetailScreen extends StatefulWidget {
       images: [image],
       discountLabel: discount.isEmpty ? null : discount,
       productData: product,
+      description: product['description'] as String?,
+      colorOptions: colors,
+      sizeOptions: sizes,
     );
   }
 
@@ -63,27 +110,73 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  late int _selectedIndex;
+  late int _selectedImageIndex;
+  late int _selectedColorIndex;
+  late int _selectedSizeIndex;
+  int _quantity = 1;
 
   List<String> get _images =>
       widget.images.isNotEmpty ? widget.images : ['assets/images/products/clothes/clothes_1.png'];
 
+  List<String> get _colors =>
+      widget.colorOptions != null && widget.colorOptions!.isNotEmpty
+          ? widget.colorOptions!
+          : ProductDetailScreen._defaultColors;
+
+  List<String> get _sizes =>
+      widget.sizeOptions != null && widget.sizeOptions!.isNotEmpty
+          ? widget.sizeOptions!
+          : ProductDetailScreen._defaultSizes;
+
+  String get _description =>
+      widget.description != null && widget.description!.trim().isNotEmpty
+          ? widget.description!.trim()
+          : ProductDetailScreen._defaultDescription;
+
   @override
   void initState() {
     super.initState();
-    _selectedIndex = 0;
+    _selectedImageIndex = 0;
+    _selectedColorIndex = 0;
+    _selectedSizeIndex = 0;
+  }
+
+  void _syncSelectionBounds() {
+    if (_selectedColorIndex >= _colors.length) {
+      _selectedColorIndex = 0;
+    }
+    if (_selectedSizeIndex >= _sizes.length) {
+      _selectedSizeIndex = 0;
+    }
+    if (_selectedImageIndex >= _images.length) {
+      _selectedImageIndex = 0;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    _syncSelectionBounds();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final topInset = MediaQuery.viewPaddingOf(context).top;
+    final scrollBottomPad = MediaQuery.paddingOf(context).bottom + 88;
     const heroHeight = 360.0;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
+      bottomNavigationBar: TProductDetailBottomBar(
+        quantity: _quantity,
+        unitPrice: widget.price,
+        onDecrement: () => setState(() {
+          if (_quantity > 1) _quantity--;
+        }),
+        onIncrement: () => setState(() {
+          if (_quantity < 99) _quantity++;
+        }),
+        onAddToCart: () {},
+      ),
       body: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: scrollBottomPad),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -96,7 +189,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     child: ColoredBox(
                       color: colorScheme.surfaceContainerHighest,
                       child: Image.asset(
-                        _images[_selectedIndex.clamp(0, _images.length - 1)],
+                        _images[_selectedImageIndex.clamp(0, _images.length - 1)],
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Icon(
                           Icons.image_not_supported_outlined,
@@ -127,13 +220,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               child: _images.length > 1
                   ? TProductImageSlider(
                       imagePaths: _images,
-                      selectedIndex: _selectedIndex,
-                      onImageSelected: (i) => setState(() => _selectedIndex = i),
+                      selectedIndex: _selectedImageIndex,
+                      onImageSelected: (i) => setState(() => _selectedImageIndex = i),
                     )
                   : const SizedBox.shrink(),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -151,6 +244,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     stockStatus: widget.stockStatus,
                     discountLabel: widget.discountLabel,
                   ),
+                  const SizedBox(height: 28),
+                  TVariationChoiceChipsSection(
+                    label: 'Color',
+                    options: _colors,
+                    selectedIndex: _selectedColorIndex.clamp(0, _colors.length - 1),
+                    onSelected: (i) => setState(() => _selectedColorIndex = i),
+                  ),
+                  const SizedBox(height: 22),
+                  TVariationChoiceChipsSection(
+                    label: 'Size',
+                    options: _sizes,
+                    selectedIndex: _selectedSizeIndex.clamp(0, _sizes.length - 1),
+                    onSelected: (i) => setState(() => _selectedSizeIndex = i),
+                  ),
+                  const SizedBox(height: 28),
+                  TExpandableProductDescription(text: _description),
+                  const SizedBox(height: 28),
+                  TProductReviewsSection(
+                    averageRating: widget.rating,
+                    totalCount: widget.reviewCount ?? 0,
+                    reviews: ProductDetailScreen._defaultReviews(),
+                  ),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
