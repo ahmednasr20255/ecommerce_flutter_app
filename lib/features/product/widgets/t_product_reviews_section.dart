@@ -24,12 +24,16 @@ class TProductReviewsSection extends StatelessWidget {
     required this.averageRating,
     required this.totalCount,
     required this.reviews,
+    this.brand,
     this.headerTrailing,
   });
 
   final double averageRating;
   final int totalCount;
   final List<ProductReviewItem> reviews;
+
+  /// Shown in small type above the "Reviews" heading when non-null and non-empty.
+  final String? brand;
 
   /// e.g. a [TextButton] for "See all" reviews.
   final Widget? headerTrailing;
@@ -39,9 +43,23 @@ class TProductReviewsSection extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final brandLabel = brand?.trim();
+    final showBrand = brandLabel != null && brandLabel.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (showBrand) ...[
+          Text(
+            brandLabel,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.85),
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 4),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

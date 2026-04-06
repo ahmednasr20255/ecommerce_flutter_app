@@ -242,6 +242,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   TExpandableProductDescription(text: _description),
                   const SizedBox(height: 28),
                   TProductReviewsSection(
+                    brand: widget.brand,
                     averageRating: widget.rating,
                     totalCount: widget.reviewCount ?? 128,
                     reviews: ProductReviewsContent.previewItemsFor(
