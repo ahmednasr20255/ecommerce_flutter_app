@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../shop/controllers/wishlist_controller.dart';
+import '../data/product_reviews_content.dart';
 import '../widgets/t_expandable_product_description.dart';
 import '../widgets/t_product_detail_bottom_bar.dart';
 import '../widgets/t_product_image_slider.dart';
 import '../widgets/t_product_meta_data.dart';
 import '../widgets/t_product_reviews_section.dart';
 import '../widgets/t_rating_and_share.dart';
+import 'product_reviews_screen.dart';
 import '../widgets/t_variation_choice_chips_section.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -51,28 +53,6 @@ class ProductDetailScreen extends StatefulWidget {
       'occasions. Pair it with your favorite sneakers or dress it up with loafers. '
       'Machine wash cold with like colors; tumble dry low. Imported. '
       'Our commitment: if you are not satisfied, contact support within 30 days for a hassle-free return.';
-
-  static List<ProductReviewItem> _defaultReviews() => const [
-        ProductReviewItem(
-          userName: 'Sarah K.',
-          comment:
-              'Exactly as pictured — fabric feels premium and the fit is true to size. Shipping was quick!',
-          rating: 5,
-          dateLabel: '2 days ago',
-        ),
-        ProductReviewItem(
-          userName: 'James L.',
-          comment: 'Solid quality for the price. Would buy again in another color.',
-          rating: 4,
-          dateLabel: '1 week ago',
-        ),
-        ProductReviewItem(
-          userName: 'Maya R.',
-          comment: 'Nice details and comfortable all day. Packaging was eco-friendly too.',
-          rating: 5,
-          dateLabel: '2 weeks ago',
-        ),
-      ];
 
   /// Builds detail view from a catalog `product` map (`title`, `brand`, `price`, `image`, `discount`, etc.).
   factory ProductDetailScreen.fromProduct(Map<String, dynamic> product) {
@@ -263,8 +243,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   const SizedBox(height: 28),
                   TProductReviewsSection(
                     averageRating: widget.rating,
-                    totalCount: widget.reviewCount ?? 0,
-                    reviews: ProductDetailScreen._defaultReviews(),
+                    totalCount: widget.reviewCount ?? 128,
+                    reviews: ProductReviewsContent.previewItemsFor(
+                      title: widget.title,
+                      brand: widget.brand,
+                      imagePath: _images.first,
+                    ),
+                    headerTrailing: TextButton(
+                      onPressed: () {
+                        final total = widget.reviewCount ?? 128;
+                        Get.to(
+                          () => ProductReviewsScreen(
+                            productTitle: widget.title,
+                            averageRating: widget.rating,
+                            totalReviewCount: total,
+                            starCounts: ProductReviewsScreen.scaleCountsToTotal(
+                              ProductReviewsScreen.sampleStarCounts(),
+                              total,
+                            ),
+                            reviews: ProductReviewsContent.fullEntriesFor(
+                              title: widget.title,
+                              brand: widget.brand,
+                              imagePath: _images.first,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'See all',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                 ],

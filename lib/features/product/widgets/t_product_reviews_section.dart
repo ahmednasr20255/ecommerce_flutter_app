@@ -24,11 +24,15 @@ class TProductReviewsSection extends StatelessWidget {
     required this.averageRating,
     required this.totalCount,
     required this.reviews,
+    this.headerTrailing,
   });
 
   final double averageRating;
   final int totalCount;
   final List<ProductReviewItem> reviews;
+
+  /// e.g. a [TextButton] for "See all" reviews.
+  final Widget? headerTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,13 @@ class TProductReviewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TDetailSectionTitle(title: 'Reviews'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Expanded(child: TDetailSectionTitle(title: 'Reviews')),
+            if (headerTrailing != null) headerTrailing!,
+          ],
+        ),
         const SizedBox(height: 12),
         Container(
           width: double.infinity,

@@ -10,6 +10,7 @@
         "carousel_slider",
         "firebase_core",
         "flutter",
+        "flutter_rating_bar",
         "get",
         "get_storage",
         "http",
@@ -62,6 +63,13 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "flutter_rating_bar",
+      "version": "4.0.1",
+      "dependencies": [
+        "flutter"
       ]
     },
     {
