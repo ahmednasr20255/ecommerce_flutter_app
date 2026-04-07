@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../../features/cart/controllers/cart_controller.dart';
+import '../../../features/cart/screens/cart_screen.dart';
 import '../products/cart_counter_icon.dart';
 import 'appbar.dart';
 
@@ -27,8 +30,18 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: const [
-        TCartCounterIcon(count: 3),
+      actions: [
+        Obx(() {
+          if (!Get.isRegistered<CartController>()) {
+            return const TCartCounterIcon(count: 0);
+          }
+          final cart = Get.find<CartController>();
+          final _ = cart.items.length;
+          return TCartCounterIcon(
+            count: cart.totalQuantity,
+            onPressed: () => Get.to(() => const CartScreen()),
+          );
+        }),
       ],
     );
   }

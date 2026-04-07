@@ -1,0 +1,46 @@
+/// One row in the shopping cart (product + variant + quantity).
+class CartLineItem {
+  const CartLineItem({
+    required this.id,
+    required this.image,
+    required this.brand,
+    required this.title,
+    required this.size,
+    required this.color,
+    required this.unitPrice,
+    required this.quantity,
+  });
+
+  final String id;
+  final String image;
+  final String brand;
+  final String title;
+  final String size;
+  final String color;
+  final double unitPrice;
+  final int quantity;
+
+  double get lineTotal => unitPrice * quantity;
+
+  CartLineItem copyWith({
+    String? id,
+    String? image,
+    String? brand,
+    String? title,
+    String? size,
+    String? color,
+    double? unitPrice,
+    int? quantity,
+  }) {
+    return CartLineItem(
+      id: id ?? this.id,
+      image: image ?? this.image,
+      brand: brand ?? this.brand,
+      title: title ?? this.title,
+      size: size ?? this.size,
+      color: color ?? this.color,
+      unitPrice: unitPrice ?? this.unitPrice,
+      quantity: quantity ?? this.quantity,
+    );
+  }
+}

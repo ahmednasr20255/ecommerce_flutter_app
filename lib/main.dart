@@ -17,6 +17,8 @@ import 'features/profile/bindings/profile_binding.dart';
 import 'features/navigation/screens/navigation_menu.dart';
 import 'features/onboarding/bindings/onboarding_binding.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
+import 'features/cart/bindings/cart_binding.dart';
+import 'features/cart/screens/cart_screen.dart';
 import 'features/shop/bindings/shop_binding.dart';
 import 'features/shop/bindings/wishlist_binding.dart';
 import 'features/shop/screens/wishlist_screen.dart';
@@ -80,6 +82,7 @@ class MyApp extends StatelessWidget {
             HomeBinding(),
             ShopBinding(),
             WishlistBinding(),
+            CartBinding(),
             ProfileBinding(),
           ],
         ),
@@ -91,8 +94,14 @@ class MyApp extends StatelessWidget {
             HomeBinding(),
             ShopBinding(),
             WishlistBinding(),
+            CartBinding(),
             ProfileBinding(),
           ],
+        ),
+        GetPage(
+          name: '/cart',
+          page: () => const CartScreen(),
+          bindings: [CartBinding()],
         ),
         GetPage(
           name: '/wishlist',
