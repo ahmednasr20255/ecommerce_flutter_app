@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../features/cart/controllers/cart_controller.dart';
-import '../../../features/cart/screens/cart_screen.dart';
 import '../products/cart_counter_icon.dart';
 import 'appbar.dart';
 
@@ -39,7 +38,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           final _ = cart.items.length;
           return TCartCounterIcon(
             count: cart.totalQuantity,
-            onPressed: () => Get.to(() => const CartScreen()),
+            onPressed: () => Get.toNamed('/cart'),
           );
         }),
       ],

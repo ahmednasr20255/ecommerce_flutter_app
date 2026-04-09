@@ -2,60 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/cart_controller.dart';
-import '../models/cart_line_item.dart';
 import '../widgets/cart_checkout_bar.dart';
 import '../widgets/cart_item_card.dart';
 
-class CartScreen extends StatefulWidget {
+class CartScreen extends GetView<CartController> {
   const CartScreen({super.key});
-
-  @override
-  State<CartScreen> createState() => _CartScreenState();
-}
-
-class _CartScreenState extends State<CartScreen> {
-  late final CartController _cart;
-  late List<CartLineItem> _lines;
-
-  @override
-  void initState() {
-    super.initState();
-    _cart = Get.find<CartController>();
-    _lines = List<CartLineItem>.from(_cart.items);
-  }
-
-  /// Sum of [unitPrice × quantity] for all lines; updates whenever [_lines] changes.
-  double get _orderTotal =>
-      _lines.fold<double>(0, (sum, e) => sum + e.lineTotal);
-
-  void _pushToCartController() {
-    _cart.items.assignAll(List<CartLineItem>.from(_lines));
-  }
-
-  void _incrementQuantity(String id) {
-    final i = _lines.indexWhere((e) => e.id == id);
-    if (i < 0) return;
-    final q = _lines[i].quantity;
-    if (q >= 99) return;
-    setState(() {
-      _lines[i] = _lines[i].copyWith(quantity: q + 1);
-    });
-    _pushToCartController();
-  }
-
-  void _decrementQuantity(String id) {
-    final i = _lines.indexWhere((e) => e.id == id);
-    if (i < 0) return;
-    final q = _lines[i].quantity;
-    setState(() {
-      if (q <= 1) {
-        _lines.removeAt(i);
-      } else {
-        _lines[i] = _lines[i].copyWith(quantity: q - 1);
-      }
-    });
-    _pushToCartController();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,27 +31,35 @@ class _CartScreenState extends State<CartScreen> {
           onPressed: () => Get.back(),
         ),
       ),
-      body: _lines.isEmpty
-          ? _EmptyCartBody(colorScheme: colorScheme, theme: theme)
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              itemCount: _lines.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 14),
-              itemBuilder: (context, index) {
-                final item = _lines[index];
-                return CartItemCard(
-                  item: item,
-                  onIncrement: () => _incrementQuantity(item.id),
-                  onDecrement: () => _decrementQuantity(item.id),
-                );
-              },
-            ),
-      bottomNavigationBar: _lines.isEmpty
-          ? const SizedBox.shrink()
-          : CartCheckoutBar(
-              totalAmount: _orderTotal,
-              onCheckout: () {},
-            ),
+      body: Obx(() {
+        final lines = controller.items;
+        if (lines.isEmpty) {
+          return _EmptyCartBody(colorScheme: colorScheme, theme: theme);
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          itemCount: lines.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 14),
+          itemBuilder: (context, index) {
+            final item = lines[index];
+            return CartItemCard(
+              item: item,
+              onIncrement: () => controller.incrementQuantity(item.id),
+              onDecrement: () => controller.decrementQuantity(item.id),
+            );
+          },
+        );
+      }),
+      bottomNavigationBar: Obx(() {
+        if (controller.items.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final _ = controller.items.length;
+        return CartCheckoutBar(
+          totalAmount: controller.subtotal,
+          onCheckout: () => Get.toNamed('/checkout'),
+        );
+      }),
     );
   }
 }

@@ -1,4 +1,5 @@
-/// One row in the shopping cart (product + variant + quantity).
+/// One cart row: **title**, **brand**, **unitPrice**, **quantity**, **image**, plus variant (**size**, **color**).
+/// [lineTotal] is `unitPrice * quantity`.
 class CartLineItem {
   const CartLineItem({
     required this.id,

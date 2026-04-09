@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../cart/bindings/cart_binding.dart';
+import '../../cart/controllers/cart_controller.dart';
+import '../../cart/models/cart_line_item.dart';
 import '../../shop/controllers/wishlist_controller.dart';
 import '../data/product_reviews_content.dart';
 import '../widgets/t_expandable_product_description.dart';
@@ -93,7 +96,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late int _selectedImageIndex;
   late int _selectedColorIndex;
   late int _selectedSizeIndex;
-  int _quantity = 1;
 
   List<String> get _images =>
       widget.images.isNotEmpty ? widget.images : ['assets/images/products/clothes/clothes_1.png'];
@@ -133,27 +135,44 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
+  void _addToCartAndNavigate() {
+    if (!Get.isRegistered<CartController>()) {
+      CartBinding().dependencies();
+    }
+    final cart = Get.find<CartController>();
+    final size = _sizes[_selectedSizeIndex.clamp(0, _sizes.length - 1)];
+    final color = _colors[_selectedColorIndex.clamp(0, _colors.length - 1)];
+    final image = _images[_selectedImageIndex.clamp(0, _images.length - 1)];
+    final id = '${widget.title}|$size|$color|$image';
+    cart.addOrIncrementLine(
+      CartLineItem(
+        id: id,
+        image: image,
+        brand: widget.brand,
+        title: widget.title,
+        size: size,
+        color: color,
+        unitPrice: widget.price,
+        quantity: 1,
+      ),
+    );
+    Get.toNamed('/cart');
+  }
+
   @override
   Widget build(BuildContext context) {
     _syncSelectionBounds();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final topInset = MediaQuery.viewPaddingOf(context).top;
-    final scrollBottomPad = MediaQuery.paddingOf(context).bottom + 88;
+    final scrollBottomPad = MediaQuery.paddingOf(context).bottom + 72;
     const heroHeight = 360.0;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
       bottomNavigationBar: TProductDetailBottomBar(
-        quantity: _quantity,
         unitPrice: widget.price,
-        onDecrement: () => setState(() {
-          if (_quantity > 1) _quantity--;
-        }),
-        onIncrement: () => setState(() {
-          if (_quantity < 99) _quantity++;
-        }),
-        onAddToCart: () {},
+        onAddToCart: _addToCartAndNavigate,
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: scrollBottomPad),
