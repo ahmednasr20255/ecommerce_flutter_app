@@ -44,3 +44,6 @@ class TFAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+/// Design-doc name for [TFAppBar] — same widget, same behavior.
+typedef TAppBar = TFAppBar;
+

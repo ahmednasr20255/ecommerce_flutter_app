@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/navigation_controller.dart';
 import '../../../common/widgets/appbar/home_appbar.dart';
-import 'home_screen.dart';
+import 'product_screen.dart';
 import '../../shop/screens/store_screen.dart';
 import '../../shop/screens/wishlist_screen.dart';
 import '../../profile/screens/profile_screen.dart';
@@ -20,7 +20,7 @@ class NavigationMenu extends GetView<NavigationController> {
   }
 
   static final List<Widget> _tabs = <Widget>[
-    const HomeScreen(),
+    const ProductScreen(),
     const StoreScreen(),
     const WishlistScreen(),
     const ProfileScreen(),

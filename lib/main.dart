@@ -27,6 +27,7 @@ import 'features/orders/bindings/orders_binding.dart';
 import 'features/orders/models/order_model.dart';
 import 'features/orders/screens/order_details_screen.dart';
 import 'features/orders/screens/orders_screen.dart';
+import 'features/shop/screens/subcategories_screen.dart';
 import 'features/shop/screens/wishlist_screen.dart';
 import 'utils/theme/theme.dart';
 
@@ -148,6 +149,16 @@ class MyApp extends StatelessWidget {
           name: '/wishlist',
           page: () => const WishlistScreen(),
           binding: WishlistBinding(),
+        ),
+        GetPage(
+          name: '/subcategories',
+          page: () {
+            final category = Get.parameters['category'];
+            return SubcategoriesScreen(
+              category: category != null && category.isNotEmpty ? category : 'Clothes',
+            );
+          },
+          bindings: [WishlistBinding(), CartBinding()],
         ),
       ],
     );
