@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../common/widgets/containers/t_primary_header_container.dart';
 import '../../addresses/screens/user_addresses_screen.dart';
+import '../../orders/bindings/orders_binding.dart';
+import '../../orders/screens/orders_screen.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/t_settings_menu_tile.dart';
 import '../widgets/t_user_profile_tile.dart';
@@ -38,7 +40,10 @@ class ProfileScreen extends GetView<ProfileController> {
                   TSettingsMenuTile(
                     title: 'My Orders',
                     icon: Icons.receipt_long_rounded,
-                    onTap: () {},
+                    onTap: () => Get.to(
+                          () => const OrdersScreen(),
+                          binding: OrdersBinding(),
+                        ),
                   ),
                   const SizedBox(height: 10),
                   TSettingsMenuTile(

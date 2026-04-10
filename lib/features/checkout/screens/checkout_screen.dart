@@ -7,6 +7,7 @@ import '../../addresses/models/user_address.dart';
 import '../../addresses/screens/user_addresses_screen.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
+import '../../orders/controllers/orders_controller.dart';
 import '../models/checkout_payment_option.dart';
 import '../widgets/checkout_payment_method_section.dart';
 import '../widgets/checkout_section_card.dart';
@@ -77,6 +78,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final colorScheme = theme.colorScheme;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final cart = Get.find<CartController>();
+    final orders = Get.find<OrdersController>();
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -206,6 +208,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () {
+                        final lines = cart.items.toList();
+                        final paymentLabel = CheckoutPaymentOption.defaults
+                            .firstWhere(
+                              (o) => o.id == _selectedPaymentId,
+                              orElse: () => CheckoutPaymentOption.defaults.first,
+                            )
+                            .label;
+                        orders.addOrderFromCartLines(
+                          lines,
+                          shippingAddress: CheckoutScreen.defaultShippingAddress,
+                          paymentMethodLabel: paymentLabel,
+                          shippingFee: CheckoutScreen._shippingEstimate,
+                          tax: 0,
+                        );
                         cart.items.clear();
                         Get.offNamed('/checkout-success');
                       },

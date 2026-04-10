@@ -6,7 +6,8 @@ class CartBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<CartController>()) {
-      Get.lazyPut<CartController>(() => CartController());
+      // Keep one cart for the whole session; survives leaving /cart or product routes.
+      Get.put<CartController>(CartController(), permanent: true);
     }
   }
 }

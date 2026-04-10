@@ -23,6 +23,10 @@ import 'features/checkout/screens/checkout_order_success_screen.dart';
 import 'features/checkout/screens/checkout_screen.dart';
 import 'features/shop/bindings/shop_binding.dart';
 import 'features/shop/bindings/wishlist_binding.dart';
+import 'features/orders/bindings/orders_binding.dart';
+import 'features/orders/models/order_model.dart';
+import 'features/orders/screens/order_details_screen.dart';
+import 'features/orders/screens/orders_screen.dart';
 import 'features/shop/screens/wishlist_screen.dart';
 import 'utils/theme/theme.dart';
 
@@ -85,6 +89,7 @@ class MyApp extends StatelessWidget {
             ShopBinding(),
             WishlistBinding(),
             CartBinding(),
+            OrdersBinding(),
             ProfileBinding(),
           ],
         ),
@@ -97,22 +102,47 @@ class MyApp extends StatelessWidget {
             ShopBinding(),
             WishlistBinding(),
             CartBinding(),
+            OrdersBinding(),
             ProfileBinding(),
           ],
         ),
         GetPage(
           name: '/cart',
           page: () => const CartScreen(),
-          bindings: [CartBinding()],
+          bindings: [CartBinding(), OrdersBinding()],
         ),
         GetPage(
           name: '/checkout',
           page: () => const CheckoutScreen(),
-          bindings: [CartBinding()],
+          bindings: [CartBinding(), OrdersBinding()],
         ),
         GetPage(
           name: '/checkout-success',
           page: () => const CheckoutOrderSuccessScreen(),
+        ),
+        GetPage(
+          name: '/orders',
+          page: () => const OrdersScreen(),
+          binding: OrdersBinding(),
+        ),
+        GetPage(
+          name: '/order-details',
+          page: () {
+            final args = Get.arguments;
+            if (args is OrderModel) {
+              return OrderDetailsScreen(order: args);
+            }
+            return Scaffold(
+              appBar: AppBar(
+                leading: IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Get.back(),
+                ),
+              ),
+              body: const Center(child: Text('Order not found')),
+            );
+          },
+          binding: OrdersBinding(),
         ),
         GetPage(
           name: '/wishlist',
