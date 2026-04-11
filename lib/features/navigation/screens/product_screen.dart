@@ -3,7 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../common/widgets/containers/t_primary_header_container.dart';
 import '../../../common/widgets/headings/t_section_heading.dart';
-import '../../../common/widgets/products/horizontal_product_card.dart';
+import '../../../common/widgets/layouts/grid_layout.dart';
+import '../../../common/widgets/products/product_card.dart';
 import '../../../common/widgets/search/t_search_bar.dart';
 import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
@@ -12,22 +13,22 @@ import '../../home/controllers/home_controller.dart';
 import '../../home/widgets/horizontal_categories.dart';
 import '../../home/widgets/home_carousel.dart';
 import '../../product/screens/product_detail_screen.dart';
+import '../../shop/screens/all_categories_screen.dart';
+import '../../shop/screens/all_products_screen.dart';
 import '../../shop/screens/subcategories_screen.dart';
 
-/// Main home tab: discovery, categories, and popular products rail.
+/// Main home tab: discovery, categories, and popular products grid.
 class ProductScreen extends GetView<HomeController> {
   const ProductScreen({super.key});
 
-  void _openSubcategories() {
-    Get.to(() => SubcategoriesScreen(category: 'clothes'));
+  void _openAllProducts() {
+    Get.to(() => const AllProductsScreen());
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
-    final cardWidth = (width - 40).clamp(260.0, 320.0);
 
     return SingleChildScrollView(
       child: Column(
@@ -74,8 +75,7 @@ class ProductScreen extends GetView<HomeController> {
           TSectionHeading(
             title: 'Categories',
             buttonTitle: 'See All',
-            onPressed: () =>
-                Get.to(() => const SubcategoriesScreen(category: 'Clothes')),
+            onPressed: () => Get.to(() => const AllCategoriesScreen()),
             padding: const EdgeInsets.symmetric(horizontal: 20),
           ),
           const SizedBox(height: 8),
@@ -135,7 +135,7 @@ class ProductScreen extends GetView<HomeController> {
             child: Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: _openSubcategories,
+                onPressed: _openAllProducts,
                 child: Text(
                   'View All',
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -146,13 +146,12 @@ class ProductScreen extends GetView<HomeController> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Obx(() {
               final filteredProducts = controller.filteredProducts;
               if (filteredProducts.isEmpty) {
                 return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: Text(
                       'No products found for "${controller.searchQuery.value}"',
@@ -162,40 +161,24 @@ class ProductScreen extends GetView<HomeController> {
                   ),
                 );
               }
-              return SizedBox(
-                height: 154,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: filteredProducts.length,
-                  itemBuilder: (context, index) {
-                    final p = filteredProducts[index];
-                    final discount = p['discount'] as String? ?? '';
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        right: index < filteredProducts.length - 1 ? 12 : 0,
-                      ),
-                      child: SizedBox(
-                        width: cardWidth,
-                        child: HorizontalProductCard(
-                          title: p['title'] as String,
-                          brand: p['brand'] as String,
-                          price: p['price'] as double,
-                          image: p['image'] as String,
-                          saleBadgeText: discount.isEmpty ? 'SALE' : discount,
-                          showSaleBadge: discount.isNotEmpty,
-                          productData: p,
-                          onTap: () => Get.to(
-                            () => ProductDetailScreen.fromProduct(p),
-                          ),
-                          onAddToCart: () =>
-                              ProductScreen._addProductMapToCart(context, p),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+              return TGridLayout(
+                itemCount: filteredProducts.length,
+                itemBuilder: (_, index) {
+                  final product = filteredProducts[index];
+                  return TProductCardVertical(
+                    title: product['title'] as String,
+                    brand: product['brand'] as String,
+                    price: product['price'] as double,
+                    image: product['image'] as String,
+                    discountText: product['discount'] as String,
+                    productData: product,
+                    onTap: () => Get.to(
+                      () => ProductDetailScreen.fromProduct(product),
+                    ),
+                    onAddToCart: () =>
+                        ProductScreen._addProductMapToCart(context, product),
+                  );
+                },
               );
             }),
           ),

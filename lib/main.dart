@@ -153,6 +153,10 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/subcategories',
           page: () {
+            final all = Get.parameters['all'];
+            if (all == '1' || all == 'true') {
+              return const SubcategoriesScreen(showAllProducts: true);
+            }
             final category = Get.parameters['category'];
             return SubcategoriesScreen(
               category: category != null && category.isNotEmpty ? category : 'Clothes',

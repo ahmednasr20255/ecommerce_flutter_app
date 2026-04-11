@@ -190,3 +190,6 @@ class TProductCardVertical extends StatelessWidget {
   }
 }
 
+/// Alias matching common naming; same as [TProductCardVertical].
+typedef ProductVerticalCard = TProductCardVertical;
+

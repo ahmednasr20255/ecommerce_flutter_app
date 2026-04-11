@@ -5,18 +5,26 @@ import 'package:get/get.dart';
 import '../../../common/widgets/appbar/appbar.dart';
 import '../../../common/widgets/products/horizontal_product_card.dart';
 import '../../cart/bindings/cart_binding.dart';
+import '../../home/controllers/home_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../product/screens/product_detail_screen.dart';
 
 /// Category listing: promo banner + horizontal [HorizontalProductCard] rail.
+///
+/// Use [showAllProducts] to list every item from [HomeController.allProducts] (e.g. Home → View All).
 class SubcategoriesScreen extends StatefulWidget {
   const SubcategoriesScreen({
     super.key,
-    required this.category,
+    this.category,
+    this.showAllProducts = false,
   });
 
-  final String category;
+  /// Ignored when [showAllProducts] is true.
+  final String? category;
+
+  /// When true, shows [HomeController.allProducts] in the horizontal rail.
+  final bool showAllProducts;
 
   @override
   State<SubcategoriesScreen> createState() => _SubcategoriesScreenState();
@@ -114,7 +122,11 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
   static const String _bannerAsset = 'assets/images/banners/banner1.jpg';
 
   late final Future<List<Map<String, dynamic>>> _productsFuture =
-      _loadProductsForCategory(widget.category);
+      widget.showAllProducts
+          ? Future.value(
+              List<Map<String, dynamic>>.from(HomeController.allProducts),
+            )
+          : _loadProductsForCategory(widget.category ?? 'Clothes');
 
   static Future<List<Map<String, dynamic>>> _loadProductsForCategory(
     String category,
@@ -158,12 +170,15 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
     final cardWidth = (width - 40).clamp(280.0, 360.0);
     final bottom = MediaQuery.paddingOf(context).bottom;
 
+    final titleText =
+        widget.showAllProducts ? 'All products' : (widget.category ?? 'Clothes');
+
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: TAppBar(
         showBackArrow: true,
         title: Text(
-          widget.category,
+          titleText,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
           ),
@@ -180,7 +195,9 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Failed to load ${widget.category} products',
+                  widget.showAllProducts
+                      ? 'Failed to load products'
+                      : 'Failed to load ${widget.category ?? 'Clothes'} products',
                   style: theme.textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
@@ -222,7 +239,9 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
                   child: Text(
                     products.isEmpty
                         ? 'No products yet'
-                        : 'Products in ${widget.category}',
+                        : widget.showAllProducts
+                            ? 'Browse all items'
+                            : 'Products in ${widget.category ?? 'Clothes'}',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -232,7 +251,9 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
                   Padding(
                     padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottom),
                     child: Text(
-                      'No products found for ${widget.category}.',
+                      widget.showAllProducts
+                          ? 'No products available.'
+                          : 'No products found for ${widget.category ?? 'Clothes'}.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
