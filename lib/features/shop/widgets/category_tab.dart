@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../../common/widgets/layouts/grid_layout.dart';
 import '../../../common/widgets/products/product_card.dart';
 import '../../product/screens/product_detail_screen.dart';
+import '../models/brand_model.dart';
+import '../screens/all_brands_screen.dart';
 import 'brand_card.dart';
 
 class CategoryTab extends StatelessWidget {
@@ -46,11 +48,25 @@ class CategoryTab extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
       children: [
-        Text(
-          'Featured Brands',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Featured Brands',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            TextButton(
+              onPressed: () => Get.to(() => const AllBrandsScreen()),
+              child: Text(
+                'See All',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
         if (showcaseBrands.isEmpty)
@@ -71,10 +87,15 @@ class CategoryTab extends StatelessWidget {
             mainAxisExtent: 102,
             itemBuilder: (_, index) {
               final b = showcaseBrands[index];
+              final brand = BrandModel(
+                id: b['id'] as String? ?? index.toString(),
+                name: b['name'] as String,
+                logo: b['image'] as String,
+                productCount: b['products'] as int? ?? 0,
+                isVerified: b['isVerified'] as bool? ?? true,
+              );
               return BrandCard(
-                brandName: b['name'] as String,
-                productsCount: b['products'] as int,
-                imagePath: b['image'] as String,
+                brand: brand,
               );
             },
           ),
