@@ -1,0 +1,228 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../models/user_model.dart';
+import 'firestore_repository.dart';
+
+/// Repository for user operations
+class UserRepository {
+  final FirestoreRepository _firestoreRepo = FirestoreRepository();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  /// Get current user ID
+  String? get currentUserId => _auth.currentUser?.uid;
+
+  /// Create user profile in Firestore
+  Future<void> createUserProfile(UserModel user) async {
+    try {
+      await _firestoreRepo.setDocument(
+        collectionName: 'users',
+        documentId: user.id,
+        data: user.toFirestore(),
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Get user by ID
+  Future<UserModel?> getUserById(String userId) async {
+    try {
+      final doc = await _firestoreRepo.getDocumentById(
+        collectionName: 'users',
+        documentId: userId,
+      );
+      
+      if (!doc.exists) return null;
+      return UserModel.fromFirestore(doc);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Get current user profile
+  Future<UserModel?> getCurrentUserProfile() async {
+    final userId = currentUserId;
+    if (userId == null) return null;
+    return await getUserById(userId);
+  }
+
+  /// Update user profile
+  Future<void> updateUserProfile(UserModel user) async {
+    try {
+      await _firestoreRepo.updateDocument(
+        collectionName: 'users',
+        documentId: user.id,
+        data: user.toFirestore(),
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Update user last login time
+  Future<void> updateLastLogin() async {
+    final userId = currentUserId;
+    if (userId == null) return;
+
+    try {
+      await _firestoreRepo.updateDocument(
+        collectionName: 'users',
+        documentId: userId,
+        data: {
+          'lastLoginAt': Timestamp.now(),
+        },
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Add product to wishlist
+  Future<void> addToWishlist(String productId) async {
+    final userId = currentUserId;
+    if (userId == null) throw Exception('User not authenticated');
+
+    try {
+      final user = await getUserById(userId);
+      if (user == null) {
+        throw Exception('User profile not found');
+      }
+
+      final updatedWishlist = Set<String>.from(user.wishlist)..add(productId);
+      
+      await _firestoreRepo.updateDocument(
+        collectionName: 'users',
+        documentId: userId,
+        data: {'wishlist': updatedWishlist.toList()},
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Remove product from wishlist
+  Future<void> removeFromWishlist(String productId) async {
+    final userId = currentUserId;
+    if (userId == null) throw Exception('User not authenticated');
+
+    try {
+      final user = await getUserById(userId);
+      if (user == null) {
+        throw Exception('User profile not found');
+      }
+
+      final updatedWishlist = Set<String>.from(user.wishlist)..remove(productId);
+      
+      await _firestoreRepo.updateDocument(
+        collectionName: 'users',
+        documentId: userId,
+        data: {'wishlist': updatedWishlist.toList()},
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Toggle wishlist item
+  Future<bool> toggleWishlist(String productId) async {
+    final userId = currentUserId;
+    if (userId == null) throw Exception('User not authenticated');
+
+    try {
+      final user = await getUserById(userId);
+      if (user == null) {
+        throw Exception('User profile not found');
+      }
+
+      final isInWishlist = user.wishlist.contains(productId);
+      
+      if (isInWishlist) {
+        await removeFromWishlist(productId);
+      } else {
+        await addToWishlist(productId);
+      }
+      
+      return !isInWishlist;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Check if product is in wishlist
+  Future<bool> isProductInWishlist(String productId) async {
+    final userId = currentUserId;
+    if (userId == null) return false;
+
+    try {
+      final user = await getUserById(userId);
+      return user?.wishlist.contains(productId) ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Get wishlist products (returns product IDs)
+  Future<List<String>> getWishlist() async {
+    final userId = currentUserId;
+    if (userId == null) return [];
+
+    try {
+      final user = await getUserById(userId);
+      return user?.wishlist ?? [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Update user preferences
+  Future<void> updatePreferences(Map<String, dynamic> preferences) async {
+    final userId = currentUserId;
+    if (userId == null) throw Exception('User not authenticated');
+
+    try {
+      await _firestoreRepo.updateDocument(
+        collectionName: 'users',
+        documentId: userId,
+        data: {'preferences': preferences},
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Stream user profile
+  Stream<UserModel?> streamUserProfile(String userId) {
+    return _firestoreRepo
+        .streamDocument(collectionName: 'users', documentId: userId)
+        .map((doc) => doc.exists ? UserModel.fromFirestore(doc) : null);
+  }
+
+  /// Stream current user profile
+  Stream<UserModel?> streamCurrentUserProfile() {
+    final userId = currentUserId;
+    if (userId == null) {
+      return Stream.value(null);
+    }
+    return streamUserProfile(userId);
+  }
+
+  /// Delete user account and profile
+  Future<void> deleteUserAccount() async {
+    final userId = currentUserId;
+    if (userId == null) throw Exception('User not authenticated');
+
+    try {
+      // Delete Firestore document
+      await _firestoreRepo.deleteDocument(
+        collectionName: 'users',
+        documentId: userId,
+      );
+      
+      // Delete Firebase Auth user
+      await _auth.currentUser?.delete();
+    } catch (e) {
+      rethrow;
+    }
+  }
+}

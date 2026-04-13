@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import 'data/services/firebase_service.dart';
 
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/bindings/login_binding.dart';
@@ -31,7 +34,39 @@ import 'features/shop/screens/subcategories_screen.dart';
 import 'features/shop/screens/wishlist_screen.dart';
 import 'utils/theme/theme.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    // 1. Initialize Firebase FIRST (VERY IMPORTANT)
+    await Firebase.initializeApp();
+    debugPrint('✅ Firebase initialized successfully');
+  } catch (e) {
+    debugPrint('Firebase initialization failed: $e');
+    // Continue with app launch even if Firebase fails
+  }
+
+  try {
+    // 2. Initialize Firebase Service (after Firebase is ready)
+    Get.put(FirebaseService(), permanent: true);
+    debugPrint('Firebase service registered successfully');
+  } catch (e) {
+    debugPrint('Firebase service registration failed: $e');
+  }
+
+  // 3. RUN SEEDER (ONLY AFTER FIREBASE IS READY)
+  try {
+    debugPrint('');
+    //await DummyDataSeeder().seedAllData();
+    debugPrint('Seeder completed successfully');
+    debugPrint(' Seeder completed successfully');
+  } catch (e) {
+    debugPrint(' Seeder failed: $e');
+    // Continue with app launch even if seeder fails
+  }
+
+  // 4. RUN APP
+  debugPrint(' Starting Flutter app...');
   runApp(const MyApp());
 }
 
@@ -159,7 +194,9 @@ class MyApp extends StatelessWidget {
             }
             final category = Get.parameters['category'];
             return SubcategoriesScreen(
-              category: category != null && category.isNotEmpty ? category : 'Clothes',
+              category: category != null && category.isNotEmpty
+                  ? category
+                  : 'Clothes',
             );
           },
           bindings: [WishlistBinding(), CartBinding()],
