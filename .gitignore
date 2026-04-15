@@ -82,7 +82,6 @@ lib/generated_plugin_registrant.dart
 # Firebase
 **/ios/firebase_app_id_file.json
 **/android/app/google-services.json
-firebase_options.dart
 
 # Environment variables
 .env

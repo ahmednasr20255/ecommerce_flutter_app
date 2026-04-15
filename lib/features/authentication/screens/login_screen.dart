@@ -3,13 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../../utils/constants/sizes.dart';
-import '../controllers/login_controller.dart';
+import '../../../data/controllers/auth_controller.dart';
 import '../widgets/auth_divider.dart';
 import '../widgets/login_form.dart';
 import '../widgets/login_header.dart';
 import '../widgets/social_icon_button.dart';
 
-class LoginScreen extends GetView<LoginController> {
+class LoginScreen extends GetView<AuthController> {
   const LoginScreen({super.key});
 
   @override
@@ -40,7 +40,7 @@ class LoginScreen extends GetView<LoginController> {
                 children: [
                   Obx(
                     () => Checkbox(
-                      value: controller.rememberMe.value,
+                      value: controller.rememberMe,
                       onChanged: controller.toggleRememberMe,
                     ),
                   ),

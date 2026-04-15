@@ -4,11 +4,11 @@ import 'package:get/get.dart';
 import '../../../utils/constants/sizes.dart';
 import '../../authentication/widgets/auth_divider.dart';
 import '../../authentication/widgets/social_icon_button.dart';
-import '../controllers/signup_controller.dart';
+import '../../../data/controllers/auth_controller.dart';
 import '../widgets/signup_form.dart';
 import '../widgets/terms_checkbox.dart';
 
-class SignupScreen extends GetView<SignupController> {
+class SignupScreen extends GetView<AuthController> {
   const SignupScreen({super.key});
 
   @override

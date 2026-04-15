@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 
+import '../config/firebase_options.dart';
 import 'data/services/firebase_service.dart';
 
 import 'features/authentication/screens/login_screen.dart';
-import 'features/authentication/bindings/login_binding.dart';
-import 'features/authentication/bindings/signup_binding.dart';
+import 'features/authentication/bindings/auth_binding.dart';
 import 'features/authentication/screens/signup_screen.dart';
 import 'features/authentication/bindings/forgot_password_binding.dart';
 import 'features/authentication/screens/forgot_password_screen.dart';
@@ -38,11 +38,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    // 1. Initialize Firebase FIRST (VERY IMPORTANT)
-    await Firebase.initializeApp();
+    // 1. Initialize Firebase FIRST
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     debugPrint('✅ Firebase initialized successfully');
   } catch (e) {
-    debugPrint('Firebase initialization failed: $e');
+    debugPrint('❌ Firebase initialization failed: $e');
     // Continue with app launch even if Firebase fails
   }
 
@@ -91,12 +93,12 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/login',
           page: () => const LoginScreen(),
-          binding: LoginBinding(),
+          binding: AuthBinding(),
         ),
         GetPage(
           name: '/signup',
           page: () => const SignupScreen(),
-          binding: SignupBinding(),
+          binding: AuthBinding(),
         ),
         GetPage(
           name: '/forgot-password',

@@ -1,11 +1,6 @@
-import 'package:get/get.dart';
+import '../bindings/auth_binding.dart';
 
-import '../controllers/signup_controller.dart';
-
-class SignupBinding extends Bindings {
-  @override
-  void dependencies() {
-    Get.lazyPut<SignupController>(() => SignupController());
-  }
+class SignupBinding extends AuthBinding {
+  // AuthBinding already registers AuthController, no need to override
 }
 
