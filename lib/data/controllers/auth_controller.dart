@@ -214,10 +214,47 @@ class AuthController extends GetxController {
   bool get rememberMe => _rememberMe.value;
   void toggleRememberMe(bool? value) => _rememberMe.value = value ?? false;
 
+  // Form-specific properties for LoginScreen
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final RxBool obscurePassword = true.obs;
+
+  /// Toggle password visibility
+  void toggleObscure() => obscurePassword.value = !obscurePassword.value;
+
+  /// Validate email
+  String? validateEmail(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your email';
+    }
+    if (!GetUtils.isEmail(value)) {
+      return 'Please enter a valid email';
+    }
+    return null;
+  }
+
+  /// Validate password
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your password';
+    }
+    if (value.length < 6) {
+      return 'Password must be at least 6 characters';
+    }
+    return null;
+  }
+
   /// Submit login form
   void submit() {
-    // This should be implemented in the LoginScreen widget
-    // For now, just a placeholder
+    if (formKey.currentState?.validate() ?? false) {
+      // Get email and password from controllers
+      final email = emailController.text.trim();
+      final password = passwordController.text.trim();
+      
+      // Call signIn method from AuthService
+      signIn(email: email, password: password);
+    }
   }
 
   /// Forgot password functionality

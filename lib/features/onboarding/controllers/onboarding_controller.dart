@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/image_strings.dart';
 
@@ -18,6 +19,7 @@ class OnboardingItem {
 class OnboardingController extends GetxController {
   final PageController pageController = PageController();
   final RxInt currentPageIndex = 0.obs;
+  final GetStorage _storage = GetStorage();
 
   final List<OnboardingItem> pages = const [
     OnboardingItem(
@@ -56,7 +58,12 @@ class OnboardingController extends GetxController {
   }
 
   void skip() {
-    Get.toNamed('/login');
+    // Save isFirstTime = false in GetStorage
+    _storage.write('isFirstTime', false);
+    debugPrint('Onboarding completed. isFirstTime set to false.');
+    
+    // Navigate to Login Screen using Get.offAll()
+    Get.offAllNamed('/login');
   }
 
   @override

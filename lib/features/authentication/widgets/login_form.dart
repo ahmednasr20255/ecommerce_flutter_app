@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../utils/constants/text_strings.dart';
-import '../controllers/login_controller.dart';
+import '../../../data/controllers/auth_controller.dart';
 
-class LoginForm extends GetView<LoginController> {
+class LoginForm extends GetView<AuthController> {
   const LoginForm({super.key});
 
   @override

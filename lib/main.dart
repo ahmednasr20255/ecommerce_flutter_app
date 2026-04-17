@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:get_storage/get_storage.dart';
 
 import '../config/firebase_options.dart';
 import 'data/services/firebase_service.dart';
 
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/bindings/auth_binding.dart';
+import 'features/authentication/bindings/app_start_binding.dart';
+import 'features/authentication/screens/splash_screen.dart';
 import 'features/authentication/screens/signup_screen.dart';
 import 'features/authentication/bindings/forgot_password_binding.dart';
 import 'features/authentication/screens/forgot_password_screen.dart';
@@ -37,14 +40,17 @@ import 'utils/theme/theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // 1. Initialize GetStorage FIRST (VERY IMPORTANT)
+  await GetStorage.init();
+
   try {
-    // 1. Initialize Firebase FIRST
+    // 2. Initialize Firebase (VERY IMPORTANT)
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    debugPrint('✅ Firebase initialized successfully');
+    debugPrint('Firebase initialized successfully');
   } catch (e) {
-    debugPrint('❌ Firebase initialization failed: $e');
+    debugPrint('Firebase initialization failed: $e');
     // Continue with app launch even if Firebase fails
   }
 
@@ -83,8 +89,13 @@ class MyApp extends StatelessWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: ThemeMode.system,
-      initialRoute: '/onboarding',
+      initialRoute: '/splash',
       getPages: [
+        GetPage(
+          name: '/splash',
+          page: () => const SplashScreen(),
+          binding: AppStartBinding(),
+        ),
         GetPage(
           name: '/onboarding',
           page: () => const OnboardingScreen(),
