@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/user_model.dart';
 import 'firestore_repository.dart';
@@ -15,12 +16,21 @@ class UserRepository {
   /// Create user profile in Firestore
   Future<void> createUserProfile(UserModel user) async {
     try {
+      debugPrint('🔥 Creating user profile in Firestore...');
+      debugPrint('📄 User ID: ${user.id}');
+      debugPrint('📧 User Email: ${user.email}');
+      debugPrint('👤 User Name: ${user.displayName}');
+      debugPrint('📊 User Data: ${user.toFirestore()}');
+      
       await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: user.id,
         data: user.toFirestore(),
       );
+      
+      debugPrint('✅ User profile created successfully in Firestore!');
     } catch (e) {
+      debugPrint('❌ Error creating user profile: $e');
       rethrow;
     }
   }

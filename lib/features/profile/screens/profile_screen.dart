@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../common/widgets/containers/t_primary_header_container.dart';
+import '../../../data/controllers/auth_controller.dart';
 import '../../addresses/screens/user_addresses_screen.dart';
 import '../../orders/bindings/orders_binding.dart';
 import '../../orders/screens/orders_screen.dart';
@@ -89,7 +90,11 @@ class ProfileScreen extends GetView<ProfileController> {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.tonal(
-                  onPressed: () {},
+                  onPressed: () {
+                    // Get AuthController instance and call logout
+                    final authController = Get.find<AuthController>();
+                    authController.logout();
+                  },
                   style: FilledButton.styleFrom(
                     foregroundColor: colorScheme.error,
                     backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.35),

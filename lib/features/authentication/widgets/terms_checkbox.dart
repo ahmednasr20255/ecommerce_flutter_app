@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../controllers/signup_controller.dart';
+import '../../../data/controllers/auth_controller.dart';
 
-class TermsCheckbox extends GetView<SignupController> {
+class TermsCheckbox extends GetView<AuthController> {
   const TermsCheckbox({super.key});
 
   @override

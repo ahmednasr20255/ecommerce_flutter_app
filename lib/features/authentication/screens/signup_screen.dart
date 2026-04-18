@@ -26,7 +26,7 @@ class SignupScreen extends GetView<AuthController> {
               const TermsCheckbox(),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: controller.submit,
+                onPressed: () => controller.submit(),
                 child: const Text('Create Account'),
               ),
               const SizedBox(height: 20),

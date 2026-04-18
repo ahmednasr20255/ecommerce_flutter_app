@@ -32,7 +32,7 @@ class UserModel {
     return UserModel(
       id: doc.id,
       email: data['email'] as String? ?? '',
-      displayName: data['displayName'] as String? ?? '',
+      displayName: data['displayName'] as String? ?? 'User',
       photoURL: data['photoURL'] as String?,
       phoneNumber: data['phoneNumber'] as String?,
       emailVerified: data['emailVerified'] as bool? ?? false,
@@ -40,6 +40,22 @@ class UserModel {
       lastLoginAt: (data['lastLoginAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       wishlist: List<String>.from(data['wishlist'] as List? ?? []),
       preferences: data['preferences'] as Map<String, dynamic>? ?? {},
+    );
+  }
+
+  /// Create UserModel from Firebase Auth User for signup
+  factory UserModel.fromFirebaseUserForSignup({
+    required String uid,
+    required String email,
+    String? displayName,
+  }) {
+    return UserModel(
+      id: uid,
+      email: email,
+      displayName: displayName ?? 'User',
+      emailVerified: false, // Default for new users
+      createdAt: DateTime.now(),
+      lastLoginAt: DateTime.now(),
     );
   }
 
