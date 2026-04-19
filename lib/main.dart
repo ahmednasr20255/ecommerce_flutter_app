@@ -4,7 +4,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../config/firebase_options.dart';
-import 'data/services/firebase_service.dart';
+
+import 'data/repositories/user_repository.dart';
+import 'data/repositories/auth_repository.dart';
+import 'data/services/auth_service.dart';
 
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/bindings/auth_binding.dart';
@@ -49,17 +52,31 @@ void main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     debugPrint('Firebase initialized successfully');
+  } on FirebaseException catch (e) {
+    debugPrint('Firebase initialization failed: ${e.code} - ${e.message}');
+    // Handle specific Firebase errors
+    if (e.code.contains('google-play-services') ||
+        e.code.contains('play-services')) {
+      debugPrint('Google Play Services not available - using fallback mode');
+      // Continue with app launch in limited mode
+    } else {
+      debugPrint(
+          'Firebase initialization failed - continuing with limited functionality');
+    }
   } catch (e) {
-    debugPrint('Firebase initialization failed: $e');
+    debugPrint('Unexpected error during Firebase initialization: $e');
     // Continue with app launch even if Firebase fails
   }
 
+  // Register core services and repositories before app starts
   try {
-    // 2. Initialize Firebase Service (after Firebase is ready)
-    Get.put(FirebaseService(), permanent: true);
-    debugPrint('Firebase service registered successfully');
+    // Register core repositories and services
+    Get.put(UserRepository(), permanent: true);
+    Get.put(AuthRepository(), permanent: true);
+    Get.put(AuthService(), permanent: true);
+    debugPrint('Core services and repositories registered successfully');
   } catch (e) {
-    debugPrint('Firebase service registration failed: $e');
+    debugPrint('Core service registration failed: $e');
   }
 
   // 3. RUN SEEDER (ONLY AFTER FIREBASE IS READY)

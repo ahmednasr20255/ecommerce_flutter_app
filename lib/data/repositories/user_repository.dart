@@ -35,6 +35,21 @@ class UserRepository {
     }
   }
 
+  /// Check if user exists in Firestore
+  Future<bool> userExists(String userId) async {
+    try {
+      final doc = await _firestoreRepo.getDocumentById(
+        collectionName: 'users',
+        documentId: userId,
+      );
+      
+      return doc.exists;
+    } catch (e) {
+      debugPrint('Error checking user existence: $e');
+      return false;
+    }
+  }
+
   /// Get user by ID
   Future<UserModel?> getUserById(String userId) async {
     try {
@@ -60,10 +75,11 @@ class UserRepository {
   /// Update user profile
   Future<void> updateUserProfile(UserModel user) async {
     try {
-      await _firestoreRepo.updateDocument(
+      await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: user.id,
         data: user.toFirestore(),
+        merge: true,
       );
     } catch (e) {
       rethrow;
@@ -76,12 +92,13 @@ class UserRepository {
     if (userId == null) return;
 
     try {
-      await _firestoreRepo.updateDocument(
+      await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
         data: {
           'lastLoginAt': Timestamp.now(),
         },
+        merge: true,
       );
     } catch (e) {
       rethrow;
@@ -101,10 +118,11 @@ class UserRepository {
 
       final updatedWishlist = Set<String>.from(user.wishlist)..add(productId);
       
-      await _firestoreRepo.updateDocument(
+      await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
         data: {'wishlist': updatedWishlist.toList()},
+        merge: true,
       );
     } catch (e) {
       rethrow;
@@ -124,10 +142,11 @@ class UserRepository {
 
       final updatedWishlist = Set<String>.from(user.wishlist)..remove(productId);
       
-      await _firestoreRepo.updateDocument(
+      await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
         data: {'wishlist': updatedWishlist.toList()},
+        merge: true,
       );
     } catch (e) {
       rethrow;
@@ -191,10 +210,11 @@ class UserRepository {
     if (userId == null) throw Exception('User not authenticated');
 
     try {
-      await _firestoreRepo.updateDocument(
+      await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
         data: {'preferences': preferences},
+        merge: true,
       );
     } catch (e) {
       rethrow;
@@ -215,6 +235,21 @@ class UserRepository {
       return Stream.value(null);
     }
     return streamUserProfile(userId);
+  }
+
+  /// Delete user profile from Firestore only
+  Future<void> deleteUserProfile(String userId) async {
+    try {
+      debugPrint('Deleting user profile from Firestore: $userId');
+      await _firestoreRepo.deleteDocument(
+        collectionName: 'users',
+        documentId: userId,
+      );
+      debugPrint('User profile deleted successfully from Firestore');
+    } catch (e) {
+      debugPrint('Error deleting user profile: $e');
+      rethrow;
+    }
   }
 
   /// Delete user account and profile

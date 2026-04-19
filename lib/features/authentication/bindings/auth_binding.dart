@@ -5,7 +5,8 @@ import '../../../data/controllers/auth_controller.dart';
 class AuthBinding extends Bindings {
   @override
   void dependencies() {
-    // Register AuthController with GetX
+    // Dependencies are already registered in main.dart with Get.put()
+    // Only register AuthController here
     Get.lazyPut(() => AuthController());
   }
 }

@@ -54,7 +54,7 @@ class LoginScreen extends GetView<AuthController> {
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: controller.submit,
+                onPressed: controller.submitLogin,
                 child: const Text('Sign In'),
               ),
               const SizedBox(height: 12),

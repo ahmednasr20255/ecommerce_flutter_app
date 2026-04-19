@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -71,11 +73,11 @@ class FirebaseService extends GetxService {
     }
   }
 
-  /// Set up authentication state listener
+  /// Set up authentication state listener - ONLY update internal state, NO navigation
   void _setupAuthStateListener() {
-    _authRepository.userStream.listen((user) {
+    _authRepository.userStream.listen((user) async {
       if (user != null) {
-        // User signed in
+        // User signed in - handle sign in without forcing logout
         _handleUserSignIn(user);
       } else {
         // User signed out
@@ -87,11 +89,17 @@ class FirebaseService extends GetxService {
   /// Handle user sign in
   void _handleUserSignIn(User user) async {
     try {
-      // Update last login time
-      await _userRepository.updateLastLogin();
-
-      // Load user-specific data
-      await _loadUserData();
+      // Check if user document exists before updating
+      final userDocExists = await _userRepository.userExists(user.uid);
+      if (userDocExists) {
+        // Update last login time in background
+        unawaited(_userRepository.updateLastLogin());
+        
+        // Load user-specific data in background
+        unawaited(_loadUserData());
+      } else {
+        debugPrint('User document does not exist - skipping login updates');
+      }
     } catch (e) {
       debugPrint('Error handling user sign in: $e');
     }
@@ -136,13 +144,24 @@ class FirebaseService extends GetxService {
   /// Preload essential data for better performance
   Future<void> preloadEssentialData() async {
     try {
-      // Load categories and brands in parallel
+      // Load categories and brands in parallel with timeout
       await Future.wait([
-        _categoryRepository.getAllCategories(),
-        _brandRepository.getAllBrands(),
+        _categoryRepository.getAllCategories().timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => throw TimeoutException('Categories loading timeout'),
+        ),
+        _brandRepository.getAllBrands().timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => throw TimeoutException('Brands loading timeout'),
+        ),
       ]);
+      debugPrint('Essential data preloaded successfully');
+    } on TimeoutException catch (e) {
+      debugPrint('Timeout during data preloading: $e');
+      // Continue without preloaded data - app will load data on demand
     } catch (e) {
       debugPrint('Error preloading essential data: $e');
+      // Continue without preloaded data - app will load data on demand
     }
   }
 
