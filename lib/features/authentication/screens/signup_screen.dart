@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../utils/constants/sizes.dart';
-import '../../authentication/widgets/auth_divider.dart';
-import '../../authentication/widgets/social_icon_button.dart';
 import '../../../data/controllers/auth_controller.dart';
 import '../widgets/signup_form.dart';
 import '../widgets/terms_checkbox.dart';
@@ -30,30 +28,6 @@ class SignupScreen extends GetView<AuthController> {
                 child: const Text('Create Account'),
               ),
               const SizedBox(height: 20),
-              const AuthDivider(text: 'Or sign up with'),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SocialIconButton(
-                    tooltip: 'Google',
-                    onPressed: controller.signInWithGoogle,
-                    child: const Text(
-                      'G',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  SocialIconButton(
-                    tooltip: 'Facebook',
-                    onPressed: controller.signInWithFacebook,
-                    child: const Text(
-                      'f',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         ),

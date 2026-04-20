@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Custom exceptions for better error handling
 class AuthException implements Exception {
@@ -88,6 +89,47 @@ class AuthRepository {
       await _auth.signOut();
     } catch (e) {
       throw AuthException('Failed to sign out: $e', 'unknown');
+    }
+  }
+
+  /// Sign in with Google
+  Future<UserCredential> signInWithGoogle() async {
+    try {
+      // Initialize Google Sign-In
+      final GoogleSignIn googleSignIn = GoogleSignIn(
+        scopes: ['email'],
+      );
+
+      // Sign out from Google to ensure account picker shows
+      await googleSignIn.signOut();
+
+      // Trigger the authentication flow
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+
+      if (googleUser == null) {
+        throw AuthException('Google Sign-In was cancelled by user', 'cancelled');
+      }
+
+      // Obtain the auth details from the request
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      // Create a new credential
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Sign in to Firebase with the Google credential
+      final UserCredential userCredential = await _auth.signInWithCredential(credential);
+
+      return userCredential;
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(_getErrorMessage(e), e.code);
+    } catch (e) {
+      if (e.toString().contains('cancelled')) {
+        throw AuthException('Google Sign-In was cancelled', 'cancelled');
+      }
+      throw AuthException('Failed to sign in with Google: $e', 'google_signin_failed');
     }
   }
 

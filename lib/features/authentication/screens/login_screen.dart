@@ -4,8 +4,10 @@ import 'package:get/get.dart';
 
 import '../../../utils/constants/sizes.dart';
 import '../../../data/controllers/login_controller.dart';
+import '../widgets/auth_divider.dart';
 import '../widgets/login_form.dart';
 import '../widgets/login_header.dart';
+import '../widgets/social_icon_button.dart';
 
 class LoginScreen extends GetView<LoginController> {
   const LoginScreen({super.key});
@@ -63,6 +65,30 @@ class LoginScreen extends GetView<LoginController> {
                 child: const Text('Create Account'),
               ),
               const SizedBox(height: 20),
+              const AuthDivider(text: 'Or sign in with'),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SocialIconButton(
+                    tooltip: 'Google',
+                    onPressed: controller.signInWithGoogle,
+                    child: const Text(
+                      'G',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SocialIconButton(
+                    tooltip: 'Facebook',
+                    onPressed: controller.signInWithFacebook,
+                    child: const Text(
+                      'f',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

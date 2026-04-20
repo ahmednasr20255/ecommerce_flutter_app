@@ -5,12 +5,14 @@ import 'package:flutter/gestures.dart';
 
 import '../services/auth_service.dart';
 import '../repositories/user_repository.dart';
+import '../repositories/auth_repository.dart';
 import '../models/user_model.dart';
 
 /// Authentication controller using GetX state management
 class AuthController extends GetxController {
   final AuthService _authService = Get.find<AuthService>();
   final UserRepository _userRepository = Get.find<UserRepository>();
+  final AuthRepository _authRepository = Get.find<AuthRepository>();
 
   AuthController() {
     // Dependencies are already initialized via Get.find
@@ -371,26 +373,25 @@ class AuthController extends GetxController {
       _isLoading.value = true;
       _errorMessage.value = '';
 
-      final result = await _authService.resetPassword(email);
+      await _authService.resetPassword(email);
 
-      if (result != null) {
-        _errorMessage.value = result;
-        Get.snackbar(
-          'Error',
-          result,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-          duration: const Duration(seconds: 3),
-        );
-      } else {
-        Get.snackbar(
-          'Reset Email Sent',
-          'Please check your email for password reset instructions',
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-          duration: const Duration(seconds: 3),
-        );
-      }
+      Get.snackbar(
+        'Reset Email Sent',
+        'Password reset email has been sent to your email address',
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+      );
+    } catch (e) {
+      _errorMessage.value = e.toString();
+      Get.snackbar(
+        'Error',
+        e.toString(),
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+      );
+      debugPrint('Reset password error: $e');
     } finally {
       _isLoading.value = false;
     }
@@ -691,15 +692,108 @@ class AuthController extends GetxController {
     Get.toNamed('/forgot-password');
   }
 
-  /// Sign in with Google (placeholder for future implementation)
-  void signInWithGoogle() {
-    Get.snackbar(
-      'Coming Soon',
-      'Google Sign-In will be available soon',
-      backgroundColor: Colors.blue,
-      colorText: Colors.white,
-      duration: const Duration(seconds: 2),
-    );
+  /// Sign in with Google
+  Future<void> signInWithGoogle() async {
+    try {
+      _isLoading.value = true;
+      _errorMessage.value = '';
+
+      debugPrint('Starting Google Sign-In process...');
+
+      // Use AuthRepository for Google Sign-In
+      final UserCredential userCredential = await _authRepository.signInWithGoogle();
+
+      final User? user = userCredential.user;
+      if (user != null) {
+        debugPrint('Firebase sign-in successful: ${user.uid}');
+
+        // Update controller state
+        _currentUser.value = user;
+        _isLoggedIn.value = true;
+
+        // Check if this is first-time login (no user document in Firestore)
+        try {
+          final userDoc = await _userRepository.getUserById(user.uid);
+          
+          if (userDoc == null) {
+            // First-time login - create user document
+            debugPrint('First-time Google login - creating user document');
+            
+            final newUser = UserModel(
+              id: user.uid,
+              email: user.email ?? '',
+              displayName: user.displayName ?? 'Google User',
+              photoURL: user.photoURL,
+              emailVerified: user.emailVerified,
+              createdAt: DateTime.now(),
+              lastLoginAt: DateTime.now(),
+            );
+
+            await _userRepository.createUserProfile(newUser);
+            debugPrint('User document created successfully');
+          } else {
+            debugPrint('Existing user - user document found');
+          }
+        } catch (e) {
+          debugPrint('Error checking/creating user document: $e');
+          // Continue with sign-in even if Firestore fails
+        }
+
+        // Show success message
+        Get.snackbar(
+          'Welcome!',
+          'Google Sign-In successful',
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 2),
+        );
+
+        // Navigate to home
+        Get.offAllNamed('/menu');
+      }
+
+    } catch (e) {
+      debugPrint('Error during Google Sign-In: $e');
+      String errorMessage = 'An error occurred during Google Sign-In';
+      String snackbarTitle = 'Google Sign-In Failed';
+
+      // Handle specific AuthException errors
+      if (e is AuthException) {
+        switch (e.code) {
+          case 'cancelled':
+            errorMessage = 'You cancelled the Google Sign-In process';
+            snackbarTitle = 'Sign-In Cancelled';
+            break;
+          case 'user-disabled':
+            errorMessage = 'This account has been disabled';
+            break;
+          case 'operation-not-allowed':
+            errorMessage = 'Google Sign-In is not enabled';
+            break;
+          case 'account-exists-with-different-credential':
+            errorMessage = 'An account already exists with the same email but different sign-in method';
+            break;
+          case 'invalid-credential':
+            errorMessage = 'Invalid Google credentials';
+            break;
+          default:
+            errorMessage = e.message;
+        }
+      } else {
+        errorMessage = 'An unexpected error occurred';
+      }
+      
+      _errorMessage.value = errorMessage;
+      Get.snackbar(
+        snackbarTitle,
+        errorMessage,
+        backgroundColor: snackbarTitle == 'Sign-In Cancelled' ? Colors.orange : Colors.red,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+      );
+    } finally {
+      _isLoading.value = false;
+    }
   }
 
   /// Sign in with Facebook (placeholder for future implementation)

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Authentication service using Firebase Auth
 class AuthService {
@@ -98,20 +99,60 @@ class AuthService {
     }
   }
 
-  /// Reset password
-  Future<String?> resetPassword(String email) async {
+  /// Sign in with Google
+  Future<String?> signInWithGoogle() async {
     try {
-      // Validate email format
-      if (!_isValidEmail(email)) {
-        return 'Please enter a valid email address';
+      // Initialize Google Sign-In
+      final GoogleSignIn googleSignIn = GoogleSignIn(
+        scopes: ['email'],
+      );
+
+      // Sign out from Google to ensure account picker shows
+      await googleSignIn.signOut();
+
+      // Trigger the authentication flow
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+
+      if (googleUser == null) {
+        return 'Google Sign-In was cancelled by user';
       }
 
-      await _auth.sendPasswordResetEmail(email: email);
+      // Obtain the auth details from the request
+      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+      // Create a new credential
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Sign in to Firebase with the Google credential
+      await _auth.signInWithCredential(credential);
+
       return null; // Success
     } on FirebaseAuthException catch (e) {
       return _getErrorMessage(e);
     } catch (e) {
-      return 'An unexpected error occurred. Please try again.';
+      if (e.toString().contains('cancelled')) {
+        return 'Google Sign-In was cancelled';
+      }
+      return 'Failed to sign in with Google: $e';
+    }
+  }
+
+  /// Reset password
+  Future<void> resetPassword(String email) async {
+    try {
+      // Validate email format
+      if (!_isValidEmail(email)) {
+        throw Exception('Please enter a valid email address');
+      }
+
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_getErrorMessage(e));
+    } catch (e) {
+      throw Exception('An unexpected error occurred. Please try again.');
     }
   }
 
