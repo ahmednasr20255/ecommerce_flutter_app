@@ -11,6 +11,7 @@ import 'data/services/auth_service.dart';
 
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/bindings/auth_binding.dart';
+import 'features/authentication/bindings/login_binding.dart';
 import 'features/authentication/bindings/app_start_binding.dart';
 import 'features/authentication/screens/splash_screen.dart';
 import 'features/authentication/screens/signup_screen.dart';
@@ -121,7 +122,7 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/login',
           page: () => const LoginScreen(),
-          binding: AuthBinding(),
+          binding: LoginBinding(),
         ),
         GetPage(
           name: '/signup',

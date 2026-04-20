@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../utils/constants/text_strings.dart';
-import '../../../data/controllers/auth_controller.dart';
+import '../../../data/controllers/login_controller.dart';
 
-class LoginForm extends GetView<AuthController> {
+class LoginForm extends GetView<LoginController> {
   const LoginForm({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Form(
-      key: controller.formKey,
       child: Column(
         children: [
           TextFormField(
@@ -28,21 +27,21 @@ class LoginForm extends GetView<AuthController> {
             () => TextFormField(
               controller: controller.passwordController,
               textInputAction: TextInputAction.done,
-              obscureText: controller.obscurePassword.value,
+              obscureText: !controller.isPasswordVisible.value,
               decoration: InputDecoration(
                 labelText: AppTexts.password,
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
-                  onPressed: controller.toggleObscure,
+                  onPressed: controller.togglePasswordVisibility,
                   icon: Icon(
-                    controller.obscurePassword.value
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+                    controller.isPasswordVisible.value
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
                   ),
                 ),
               ),
               validator: controller.validatePassword,
-              onFieldSubmitted: (_) => controller.submit(),
+              onFieldSubmitted: (_) => controller.login(),
             ),
           ),
         ],

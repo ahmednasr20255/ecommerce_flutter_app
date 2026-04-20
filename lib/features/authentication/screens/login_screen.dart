@@ -3,13 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../../utils/constants/sizes.dart';
-import '../../../data/controllers/auth_controller.dart';
-import '../widgets/auth_divider.dart';
+import '../../../data/controllers/login_controller.dart';
 import '../widgets/login_form.dart';
 import '../widgets/login_header.dart';
-import '../widgets/social_icon_button.dart';
 
-class LoginScreen extends GetView<AuthController> {
+class LoginScreen extends GetView<LoginController> {
   const LoginScreen({super.key});
 
   @override
@@ -40,22 +38,24 @@ class LoginScreen extends GetView<AuthController> {
                 children: [
                   Obx(
                     () => Checkbox(
-                      value: controller.rememberMe,
+                      value: controller.rememberMe.value,
                       onChanged: controller.toggleRememberMe,
                     ),
                   ),
                   const Text('Remember me'),
                   const Spacer(),
                   TextButton(
-                    onPressed: controller.forgotPassword,
+                    onPressed: () => Get.toNamed('/forgot-password'),
                     child: const Text('Forgot password?'),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: controller.submitLogin,
-                child: const Text('Sign In'),
+                onPressed: controller.login,
+                child: Obx(() => controller.isLoading.value 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Sign In')),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
@@ -63,30 +63,6 @@ class LoginScreen extends GetView<AuthController> {
                 child: const Text('Create Account'),
               ),
               const SizedBox(height: 20),
-              const AuthDivider(text: 'Or sign in with'),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SocialIconButton(
-                    tooltip: 'Google',
-                    onPressed: controller.signInWithGoogle,
-                    child: const Text(
-                      'G',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  SocialIconButton(
-                    tooltip: 'Facebook',
-                    onPressed: controller.signInWithFacebook,
-                    child: const Text(
-                      'f',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         ),
