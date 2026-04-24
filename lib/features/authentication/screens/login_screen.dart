@@ -14,6 +14,8 @@ class LoginScreen extends GetView<LoginController> {
 
   @override
   Widget build(BuildContext context) {
+    // Ensure controller is properly initialized
+    final controller = Get.find<LoginController>();
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(

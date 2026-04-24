@@ -12,15 +12,21 @@ class LoginController extends GetxController {
   final UserRepository _userRepository = Get.find<UserRepository>();
   final GetStorage _storage = GetStorage();
 
-  // Form controllers
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  
+  // Form controllers with null safety
+  TextEditingController? _emailController;
+  TextEditingController? _passwordController;
+
+  // Getters for controllers with null safety
+  TextEditingController get emailController => _emailController ??= TextEditingController();
+
+  TextEditingController get passwordController => _passwordController ??= TextEditingController();
+
   // Reactive state variables
   final RxBool isPasswordVisible = false.obs;
   final RxBool rememberMe = false.obs;
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
+  final RxBool isControllersInitialized = false.obs;
 
   // Storage keys
   static const String _emailKey = 'remembered_email';
@@ -30,7 +36,37 @@ class LoginController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Always create fresh instances
+    _initializeControllers();
     _loadSavedCredentials();
+  }
+
+  /// Initialize text controllers safely
+  void _initializeControllers() {
+    // Dispose existing controllers if any
+    _emailController?.dispose();
+    _passwordController?.dispose();
+    
+    // Create fresh instances
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
+    
+    // Update reactive state
+    isControllersInitialized.value = true;
+  }
+
+  /// Manual cleanup for safe recreation (call before navigation if needed)
+  void cleanupControllers() {
+    _emailController?.dispose();
+    _passwordController?.dispose();
+    _emailController = null;
+    _passwordController = null;
+    isControllersInitialized.value = false;
+  }
+
+  /// Reinitialize controllers after cleanup
+  void reinitializeControllers() {
+    _initializeControllers();
   }
 
   @override
@@ -270,8 +306,17 @@ class LoginController extends GetxController {
 
   @override
   void onClose() {
-    emailController.dispose();
-    passwordController.dispose();
+    // Dispose controllers safely
+    _emailController?.dispose();
+    _passwordController?.dispose();
+    
+    // Set to null to prevent accidental access
+    _emailController = null;
+    _passwordController = null;
+    
+    // Update reactive state
+    isControllersInitialized.value = false;
+    
     super.onClose();
   }
 }

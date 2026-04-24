@@ -15,7 +15,7 @@ import 'features/authentication/bindings/login_binding.dart';
 import 'features/authentication/bindings/app_start_binding.dart';
 import 'features/authentication/screens/splash_screen.dart';
 import 'features/authentication/screens/signup_screen.dart';
-import 'features/authentication/bindings/forgot_password_binding.dart';
+import 'features/authentication/bindings/forget_password_binding.dart';
 import 'features/authentication/screens/forgot_password_screen.dart';
 import 'features/authentication/screens/reset_password_screen.dart';
 import 'features/authentication/bindings/verify_email_binding.dart';
@@ -108,6 +108,7 @@ class MyApp extends StatelessWidget {
       darkTheme: darkTheme,
       themeMode: ThemeMode.system,
       initialRoute: '/splash',
+      smartManagement: SmartManagement.onlyBuilder,
       getPages: [
         GetPage(
           name: '/splash',
@@ -132,7 +133,7 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/forgot-password',
           page: () => const ForgotPasswordScreen(),
-          binding: ForgotPasswordBinding(),
+          binding: ForgetPasswordBinding(),
         ),
         GetPage(
           name: '/reset-password',

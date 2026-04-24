@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../repositories/user_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../models/user_model.dart';
+import 'login_controller.dart';
 
 /// Authentication controller using GetX state management
 class AuthController extends GetxController {
@@ -223,6 +224,12 @@ class AuthController extends GetxController {
       // Update controller state
       _currentUser.value = null;
       _isLoggedIn.value = false;
+
+      // Clear LoginController saved credentials
+      if (Get.isRegistered<LoginController>()) {
+        final loginController = Get.find<LoginController>();
+        loginController.clearSavedCredentials();
+      }
 
       // Show success message
       Get.snackbar(

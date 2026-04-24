@@ -147,15 +147,28 @@ class AuthRepository {
     }
   }
 
-  /// Reset password
-  Future<void> resetPassword({required String email}) async {
+  /// Send password reset email for forgot password flow
+  Future<void> sendPasswordResetEmail(String email) async {
     try {
-      await _auth.sendPasswordResetEmail(email: email);
+      // Trim email input
+      final trimmedEmail = email.trim();
+      
+      // Validate email format
+      if (!_isValidEmail(trimmedEmail)) {
+        throw AuthException('Please enter a valid email address', 'invalid-email');
+      }
+      
+      await _auth.sendPasswordResetEmail(email: trimmedEmail);
     } on FirebaseAuthException catch (e) {
       throw AuthException(_getErrorMessage(e), e.code);
     } catch (e) {
       throw AuthException('Failed to send reset email: $e', 'unknown');
     }
+  }
+
+  /// Reset password (legacy method for compatibility)
+  Future<void> resetPassword({required String email}) async {
+    await sendPasswordResetEmail(email);
   }
 
   /// Update user profile
@@ -175,6 +188,11 @@ class AuthRepository {
     } catch (e) {
       throw AuthException('Failed to update profile: $e', 'unknown');
     }
+  }
+
+  /// Validate email format
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }
 
   /// Get user-friendly error message from Firebase Auth exception

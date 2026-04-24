@@ -9,10 +9,19 @@ class LoginForm extends GetView<LoginController> {
 
   @override
   Widget build(BuildContext context) {
+    // Ensure controller is properly initialized
+    if (!Get.isRegistered<LoginController>()) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final controller = Get.find<LoginController>();
+
     return Form(
       child: Column(
         children: [
+          // Email field - simple form without Obx
           TextFormField(
+            key: const ValueKey('email_field'),
             controller: controller.emailController,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -21,17 +30,21 @@ class LoginForm extends GetView<LoginController> {
               prefixIcon: Icon(Icons.email_outlined),
             ),
             validator: controller.validateEmail,
+            autofocus: true, // Auto-focus for better UX
           ),
           const SizedBox(height: 12),
-          Obx(
-            () => TextFormField(
-              controller: controller.passwordController,
-              textInputAction: TextInputAction.done,
-              obscureText: !controller.isPasswordVisible.value,
-              decoration: InputDecoration(
-                labelText: AppTexts.password,
-                prefixIcon: const Icon(Icons.lock_outline),
-                suffixIcon: IconButton(
+          
+          // Password field - only Obx for password visibility
+          TextFormField(
+            key: const ValueKey('password_field'),
+            controller: controller.passwordController,
+            textInputAction: TextInputAction.done,
+            obscureText: !controller.isPasswordVisible.value,
+            decoration: InputDecoration(
+              labelText: AppTexts.password,
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: Obx(
+                () => IconButton(
                   onPressed: controller.togglePasswordVisibility,
                   icon: Icon(
                     controller.isPasswordVisible.value
@@ -40,9 +53,9 @@ class LoginForm extends GetView<LoginController> {
                   ),
                 ),
               ),
-              validator: controller.validatePassword,
-              onFieldSubmitted: (_) => controller.login(),
             ),
+            validator: controller.validatePassword,
+            onFieldSubmitted: (_) => controller.login(),
           ),
         ],
       ),
