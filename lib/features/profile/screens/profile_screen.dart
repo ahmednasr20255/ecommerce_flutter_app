@@ -19,120 +19,153 @@ class ProfileScreen extends GetView<ProfileController> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TPrimaryHeaderContainer(
-              child: TUserProfileTile(
-                userName: controller.userName,
-                userEmail: controller.userEmail,
-                imageAsset: ProfileController.profileImageAsset,
-                onEditPressed: () {},
-              ),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        centerTitle: true,
+        actions: [
+          Obx(
+            () => IconButton(
+              onPressed:
+                  controller.isLoading ? null : controller.refreshUserData,
+              icon: controller.isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _SectionLabel(text: 'Account Settings'),
-                  const SizedBox(height: 12),
-                  TSettingsMenuTile(
-                    title: 'My Orders',
-                    icon: Icons.receipt_long_rounded,
-                    onTap: () => Get.to(
-                          () => const OrdersScreen(),
-                          binding: OrdersBinding(),
-                        ),
-                  ),
-                  const SizedBox(height: 10),
-                  TSettingsMenuTile(
-                    title: 'My Addresses',
-                    icon: Icons.location_on_outlined,
-                    onTap: () => Get.to(() => const UserAddressesScreen()),
-                  ),
-                  const SizedBox(height: 10),
-                  TSettingsMenuTile(
-                    title: 'Payment Methods',
-                    icon: Icons.credit_card_rounded,
-                    onTap: () {},
-                  ),
-                  const SizedBox(height: 28),
-                  const _SectionLabel(text: 'App Settings'),
-                  const SizedBox(height: 12),
-                  Obx(
-                    () => TSettingsMenuTile(
-                      title: 'Notifications',
-                      icon: Icons.notifications_outlined,
-                      trailing: Switch.adaptive(
-                        value: controller.notificationsEnabled.value,
-                        onChanged: controller.setNotifications,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Obx(
-                    () => TSettingsMenuTile(
-                      title: 'Dark Mode',
-                      icon: Icons.dark_mode_outlined,
-                      trailing: Switch.adaptive(
-                        value: controller.darkModeEnabled.value,
-                        onChanged: controller.setDarkMode,
-                      ),
-                    ),
-                  ),
-                ],
+          ),
+        ],
+      ),
+      body: Obx(() {
+        if (controller.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (controller.user == null) {
+          return const Center(
+            child: Text('Profile not found'),
+          );
+        }
+
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              TPrimaryHeaderContainer(
+                child: TUserProfileTile(
+                  userName: controller.user!.displayName,
+                  userEmail: controller.user!.email,
+                  imageAsset: controller.user!.photoURL ??
+                      'assets/images/placeholder.png',
+                  onEditPressed: () => _showEditProfileDialog(),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.tonal(
-                  onPressed: () {
-                    // Get AuthController instance and call logout
-                    final authController = Get.find<AuthController>();
-                    authController.logout();
-                  },
-                  style: FilledButton.styleFrom(
-                    foregroundColor: colorScheme.error,
-                    backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.35),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    'Log out',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.error,
-                    ),
+              const SizedBox(height: 20),
+              TSettingsMenuTile(
+                title: 'My Orders',
+                icon: Icons.receipt_long_rounded,
+                onTap: () => Get.to(
+                  () => const OrdersScreen(),
+                  binding: OrdersBinding(),
+                ),
+              ),
+              TSettingsMenuTile(
+                title: 'My Addresses',
+                icon: Icons.location_on_outlined,
+                onTap: () => Get.to(() => const UserAddressesScreen()),
+              ),
+              TSettingsMenuTile(
+                title: 'Edit Profile',
+                icon: Icons.edit,
+                onTap: _showEditProfileDialog,
+              ),
+              TSettingsMenuTile(
+                title: 'Delete Account',
+                icon: Icons.delete_forever,
+                onTap: _showDeleteAccountDialog,
+              ),
+              const SizedBox(height: 30),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      final authController = Get.find<AuthController>();
+                      authController.logout();
+                    },
+                    child: const Text('Logout'),
                   ),
                 ),
               ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  void _showEditProfileDialog() {
+    final nameController =
+        TextEditingController(text: controller.user!.displayName);
+    final phoneController =
+        TextEditingController(text: controller.user!.phoneNumber ?? '');
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Edit Profile'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
+            TextField(
+              controller: phoneController,
+              decoration: const InputDecoration(labelText: 'Phone'),
             ),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              controller.nameController.text = nameController.text;
+              controller.phoneController.text = phoneController.text;
+              controller.updateUserData();
+              Get.back();
+            },
+            child: const Text('Save'),
+          ),
+        ],
       ),
     );
   }
-}
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.2,
+  void _showDeleteAccountDialog() {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Delete Account'),
+        content: const Text('Are you sure? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
           ),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              controller.deleteUserAccount();
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
     );
   }
 }
