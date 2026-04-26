@@ -19,18 +19,18 @@ class UserRepository {
   /// Create user profile in Firestore
   Future<void> createUserProfile(UserModel user) async {
     try {
-      debugPrint('🔥 Creating user profile in Firestore...');
-      debugPrint('📄 User ID: ${user.id}');
-      debugPrint('📧 User Email: ${user.email}');
+      debugPrint(' Creating user profile in Firestore...');
+      debugPrint(' User ID: ${user.id}');
+      debugPrint(' User Email: ${user.email}');
       debugPrint('👤 User Name: ${user.displayName}');
-      debugPrint('📊 User Data: ${user.toFirestore()}');
-      
+      debugPrint(' User Data: ${user.toFirestore()}');
+
       await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: user.id,
         data: user.toFirestore(),
       );
-      
+
       debugPrint('✅ User profile created successfully in Firestore!');
     } catch (e) {
       debugPrint('❌ Error creating user profile: $e');
@@ -45,7 +45,7 @@ class UserRepository {
         collectionName: 'users',
         documentId: userId,
       );
-      
+
       return doc.exists;
     } catch (e) {
       debugPrint('Error checking user existence: $e');
@@ -60,7 +60,7 @@ class UserRepository {
         collectionName: 'users',
         documentId: userId,
       );
-      
+
       if (!doc.exists) return null;
       return UserModel.fromFirestore(doc);
     } catch (e) {
@@ -120,7 +120,7 @@ class UserRepository {
       }
 
       final updatedWishlist = Set<String>.from(user.wishlist)..add(productId);
-      
+
       await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
@@ -143,8 +143,9 @@ class UserRepository {
         throw Exception('User profile not found');
       }
 
-      final updatedWishlist = Set<String>.from(user.wishlist)..remove(productId);
-      
+      final updatedWishlist = Set<String>.from(user.wishlist)
+        ..remove(productId);
+
       await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
@@ -168,13 +169,13 @@ class UserRepository {
       }
 
       final isInWishlist = user.wishlist.contains(productId);
-      
+
       if (isInWishlist) {
         await removeFromWishlist(productId);
       } else {
         await addToWishlist(productId);
       }
-      
+
       return !isInWishlist;
     } catch (e) {
       rethrow;
@@ -258,18 +259,19 @@ class UserRepository {
   /// Upload profile image to Cloudinary
   Future<String> uploadProfileImage(String userId, XFile image) async {
     try {
-      debugPrint('📤 Uploading profile image for user: $userId');
-      
+      debugPrint(' Uploading profile image for user: $userId');
+
       // Upload to Cloudinary with user-specific folder
       final response = await CloudinaryService.uploadImage(
         imageFile: image,
         folder: '${CloudinaryConstants.profileImageFolder}/$userId',
       );
-      
-      debugPrint('✅ Profile image uploaded successfully to Cloudinary: ${response.secureUrl}');
+
+      debugPrint(
+          ' Profile image uploaded successfully to Cloudinary: ${response.secureUrl}');
       return response.secureUrl;
     } catch (e) {
-      debugPrint('❌ Error uploading profile image to Cloudinary: $e');
+      debugPrint(' Error uploading profile image to Cloudinary: $e');
       rethrow;
     }
   }
@@ -277,15 +279,15 @@ class UserRepository {
   /// Update user image URL in Firestore
   Future<void> updateUserImage(String userId, String imageUrl) async {
     try {
-      debugPrint('🔄 Updating user image URL in Firestore for user: $userId');
-      
+      debugPrint(' Updating user image URL in Firestore for user: $userId');
+
       await _firestoreRepo.setDocument(
         collectionName: 'users',
         documentId: userId,
         data: {'photoURL': imageUrl},
         merge: true,
       );
-      
+
       debugPrint('✅ User image URL updated successfully in Firestore');
     } catch (e) {
       debugPrint('❌ Error updating user image URL: $e');
@@ -304,7 +306,7 @@ class UserRepository {
         collectionName: 'users',
         documentId: userId,
       );
-      
+
       // Delete Firebase Auth user
       await _auth.currentUser?.delete();
     } catch (e) {
