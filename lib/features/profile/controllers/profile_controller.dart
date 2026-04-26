@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../data/models/user_model.dart';
 import '../../../data/repositories/user_repository.dart';
@@ -15,6 +16,7 @@ class ProfileController extends GetxController {
   final RxBool _isLoading = false.obs;
   final RxBool _isUpdating = false.obs;
   final RxBool _isDeleting = false.obs;
+  final RxBool _isUploadingImage = false.obs;
   final RxString _errorMessage = ''.obs;
   final RxString _successMessage = ''.obs;
 
@@ -28,6 +30,7 @@ class ProfileController extends GetxController {
   bool get isLoading => _isLoading.value;
   bool get isUpdating => _isUpdating.value;
   bool get isDeleting => _isDeleting.value;
+  bool get isUploadingImage => _isUploadingImage.value;
   String get errorMessage => _errorMessage.value;
   String get successMessage => _successMessage.value;
 
@@ -41,8 +44,9 @@ class ProfileController extends GetxController {
   bool get hasChanges {
     if (_user.value == null) return false;
     return _nameController.text.trim() != _user.value!.displayName.trim() ||
-           _phoneController.text.trim() != (_user.value!.phoneNumber ?? '').trim() ||
-           _emailController.text.trim() != _user.value!.email.trim();
+        _phoneController.text.trim() !=
+            (_user.value!.phoneNumber ?? '').trim() ||
+        _emailController.text.trim() != _user.value!.email.trim();
   }
 
   @override
@@ -84,11 +88,11 @@ class ProfileController extends GetxController {
         return;
       }
 
-      debugPrint('🔄 Fetching user data for: $userId');
-      
+      debugPrint(' Fetching user data for: $userId');
+
       // Check if we already have cached data
       if (_user.value != null && _user.value!.id == userId) {
-        debugPrint('📦 Using cached user data');
+        debugPrint(' Using cached user data');
         return;
       }
 
@@ -96,8 +100,8 @@ class ProfileController extends GetxController {
       if (userData != null) {
         _user.value = userData;
         _updateControllersWithUserData();
-        debugPrint('✅ User data fetched successfully');
-        debugPrint('👤 User: ${userData.displayName} (${userData.email})');
+        debugPrint(' User data fetched successfully');
+        debugPrint(' User: ${userData.displayName} (${userData.email})');
       } else {
         _errorMessage.value = 'User profile not found';
         debugPrint('❌ User profile not found');
@@ -113,7 +117,7 @@ class ProfileController extends GetxController {
   /// Update controllers with current user data
   void _updateControllersWithUserData() {
     if (_user.value == null) return;
-    
+
     _nameController.text = _user.value!.displayName;
     _phoneController.text = _user.value!.phoneNumber ?? '';
     _emailController.text = _user.value!.email;
@@ -144,25 +148,27 @@ class ProfileController extends GetxController {
 
       final updatedUser = _user.value!.copyWith(
         displayName: _nameController.text.trim(),
-        phoneNumber: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
+        phoneNumber: _phoneController.text.trim().isEmpty
+            ? null
+            : _phoneController.text.trim(),
         lastLoginAt: DateTime.now(),
       );
 
-      debugPrint('🔄 Updating user profile...');
-      debugPrint('📝 New name: ${updatedUser.displayName}');
-      debugPrint('📞 New phone: ${updatedUser.phoneNumber}');
+      debugPrint(' Updating user profile...');
+      debugPrint(' New name: ${updatedUser.displayName}');
+      debugPrint(' New phone: ${updatedUser.phoneNumber}');
 
       await _userRepository.updateUserProfile(updatedUser);
-      
+
       // Update local state
       _user.value = updatedUser;
       _successMessage.value = 'Profile updated successfully';
-      
+
       _showSuccessMessage();
-      debugPrint('✅ User profile updated successfully');
+      debugPrint(' User profile updated successfully');
     } catch (e) {
       _errorMessage.value = 'Failed to update profile';
-      debugPrint('❌ Error updating user profile: $e');
+      debugPrint(' Error updating user profile: $e');
       _showErrorMessage();
     } finally {
       _isUpdating.value = false;
@@ -191,14 +197,14 @@ class ProfileController extends GetxController {
 
       // Delete user account
       await _userRepository.deleteUserAccount();
-      
+
       _successMessage.value = 'Account deleted successfully';
       _showSuccessMessage();
-      
+
       // Navigate to login after a short delay
       await Future.delayed(const Duration(seconds: 2));
       Get.offAllNamed('/login');
-      
+
       debugPrint('✅ Account deleted successfully');
     } catch (e) {
       _errorMessage.value = 'Failed to delete account';
@@ -213,13 +219,14 @@ class ProfileController extends GetxController {
   Future<void> addToWishlist(String productId) async {
     try {
       await _userRepository.addToWishlist(productId);
-      
+
       // Update local user data
       if (_user.value != null) {
-        final updatedWishlist = Set<String>.from(_user.value!.wishlist)..add(productId);
+        final updatedWishlist = Set<String>.from(_user.value!.wishlist)
+          ..add(productId);
         _user.value = _user.value!.copyWith(wishlist: updatedWishlist.toList());
       }
-      
+
       Get.snackbar(
         'Added to Wishlist',
         'Product has been added to your wishlist',
@@ -238,13 +245,14 @@ class ProfileController extends GetxController {
   Future<void> removeFromWishlist(String productId) async {
     try {
       await _userRepository.removeFromWishlist(productId);
-      
+
       // Update local user data
       if (_user.value != null) {
-        final updatedWishlist = Set<String>.from(_user.value!.wishlist)..remove(productId);
+        final updatedWishlist = Set<String>.from(_user.value!.wishlist)
+          ..remove(productId);
         _user.value = _user.value!.copyWith(wishlist: updatedWishlist.toList());
       }
-      
+
       Get.snackbar(
         'Removed from Wishlist',
         'Product has been removed from your wishlist',
@@ -262,15 +270,15 @@ class ProfileController extends GetxController {
   /// Toggle wishlist item
   Future<bool> toggleWishlist(String productId) async {
     if (_user.value == null) return false;
-    
+
     final isInWishlist = _user.value!.wishlist.contains(productId);
-    
+
     if (isInWishlist) {
       await removeFromWishlist(productId);
     } else {
       await addToWishlist(productId);
     }
-    
+
     return !isInWishlist;
   }
 
@@ -283,12 +291,12 @@ class ProfileController extends GetxController {
   Future<void> updatePreferences(Map<String, dynamic> preferences) async {
     try {
       await _userRepository.updatePreferences(preferences);
-      
+
       // Update local user data
       if (_user.value != null) {
         _user.value = _user.value!.copyWith(preferences: preferences);
       }
-      
+
       debugPrint('✅ User preferences updated');
     } catch (e) {
       _errorMessage.value = 'Failed to update preferences';
@@ -338,6 +346,63 @@ class ProfileController extends GetxController {
     clearSuccessMessage();
   }
 
+  /// Pick and upload profile image
+  Future<void> pickAndUploadProfileImage() async {
+    if (_user.value == null) {
+      _errorMessage.value = 'User not loaded';
+      _showErrorMessage();
+      return;
+    }
+
+    try {
+      _isUploadingImage.value = true;
+      _errorMessage.value = '';
+
+      debugPrint('📷 Picking profile image...');
+
+      // Pick image from gallery
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+
+      if (image == null) {
+        debugPrint('❌ No image selected');
+        return;
+      }
+
+      debugPrint('📤 Uploading image to Cloudinary...');
+
+      // Upload image to Cloudinary
+      final imageUrl = await _userRepository.uploadProfileImage(
+        _user.value!.id,
+        image,
+      );
+
+      debugPrint('💾 Saving image URL to Firestore...');
+
+      // Update user image URL in Firestore
+      await _userRepository.updateUserImage(_user.value!.id, imageUrl);
+
+      // Update local user photoURL
+      _user.value = _user.value!.copyWith(photoURL: imageUrl);
+
+      _successMessage.value = 'Profile image updated successfully';
+      _showSuccessMessage();
+
+      debugPrint('✅ Profile image updated successfully');
+    } catch (e) {
+      _errorMessage.value = 'Failed to update profile image';
+      _showErrorMessage();
+      debugPrint('❌ Error updating profile image: $e');
+    } finally {
+      _isUploadingImage.value = false;
+    }
+  }
+
   /// Show re-authentication dialog
   Future<bool> _showReauthenticationDialog() async {
     final passwordController = TextEditingController();
@@ -364,8 +429,9 @@ class ProfileController extends GetxController {
                     email: _user.value!.email,
                     password: passwordController.text,
                   );
-                  
-                  await _auth.currentUser?.reauthenticateWithCredential(credential);
+
+                  await _auth.currentUser
+                      ?.reauthenticateWithCredential(credential);
                   Get.back(result: true);
                 } catch (e) {
                   Get.snackbar(
@@ -386,7 +452,8 @@ class ProfileController extends GetxController {
     return result ?? false;
   }
 
-  static const String profileImageAsset = 'assets/images/profile/user_profile.png';
+  static const String profileImageAsset =
+      'assets/images/profile/user_profile.png';
 
   final RxBool notificationsEnabled = true.obs;
   final RxBool darkModeEnabled = false.obs;

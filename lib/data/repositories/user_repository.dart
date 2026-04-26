@@ -1,8 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/user_model.dart';
+import '../services/cloudinary_service.dart';
+import '../../core/constants/cloudinary_constants.dart';
 import 'firestore_repository.dart';
 
 /// Repository for user operations
@@ -248,6 +251,44 @@ class UserRepository {
       debugPrint('User profile deleted successfully from Firestore');
     } catch (e) {
       debugPrint('Error deleting user profile: $e');
+      rethrow;
+    }
+  }
+
+  /// Upload profile image to Cloudinary
+  Future<String> uploadProfileImage(String userId, XFile image) async {
+    try {
+      debugPrint('📤 Uploading profile image for user: $userId');
+      
+      // Upload to Cloudinary with user-specific folder
+      final response = await CloudinaryService.uploadImage(
+        imageFile: image,
+        folder: '${CloudinaryConstants.profileImageFolder}/$userId',
+      );
+      
+      debugPrint('✅ Profile image uploaded successfully to Cloudinary: ${response.secureUrl}');
+      return response.secureUrl;
+    } catch (e) {
+      debugPrint('❌ Error uploading profile image to Cloudinary: $e');
+      rethrow;
+    }
+  }
+
+  /// Update user image URL in Firestore
+  Future<void> updateUserImage(String userId, String imageUrl) async {
+    try {
+      debugPrint('🔄 Updating user image URL in Firestore for user: $userId');
+      
+      await _firestoreRepo.setDocument(
+        collectionName: 'users',
+        documentId: userId,
+        data: {'photoURL': imageUrl},
+        merge: true,
+      );
+      
+      debugPrint('✅ User image URL updated successfully in Firestore');
+    } catch (e) {
+      debugPrint('❌ Error updating user image URL: $e');
       rethrow;
     }
   }

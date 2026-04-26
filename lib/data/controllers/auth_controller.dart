@@ -514,6 +514,7 @@ class AuthController extends GetxController {
         );
 
         if (result == null) {
+          //progress is success
           currentUser = _authService.currentUser;
 
           debugPrint('❌ currentUser is null after signup - reloading...');
@@ -529,7 +530,8 @@ class AuthController extends GetxController {
               displayName: name,
             );
 
-            await _userRepository.createUserProfile(userModel);
+            await _userRepository
+                .createUserProfile(userModel); //create currentuser in firestore
 
             // Update current user in controller
             _currentUser.value = currentUser;
@@ -708,7 +710,8 @@ class AuthController extends GetxController {
       debugPrint('Starting Google Sign-In process...');
 
       // Use AuthRepository for Google Sign-In
-      final UserCredential userCredential = await _authRepository.signInWithGoogle();
+      final UserCredential userCredential =
+          await _authRepository.signInWithGoogle();
 
       final User? user = userCredential.user;
       if (user != null) {
@@ -721,11 +724,11 @@ class AuthController extends GetxController {
         // Check if this is first-time login (no user document in Firestore)
         try {
           final userDoc = await _userRepository.getUserById(user.uid);
-          
+
           if (userDoc == null) {
             // First-time login - create user document
             debugPrint('First-time Google login - creating user document');
-            
+
             final newUser = UserModel(
               id: user.uid,
               email: user.email ?? '',
@@ -758,7 +761,6 @@ class AuthController extends GetxController {
         // Navigate to home
         Get.offAllNamed('/menu');
       }
-
     } catch (e) {
       debugPrint('Error during Google Sign-In: $e');
       String errorMessage = 'An error occurred during Google Sign-In';
@@ -778,7 +780,8 @@ class AuthController extends GetxController {
             errorMessage = 'Google Sign-In is not enabled';
             break;
           case 'account-exists-with-different-credential':
-            errorMessage = 'An account already exists with the same email but different sign-in method';
+            errorMessage =
+                'An account already exists with the same email but different sign-in method';
             break;
           case 'invalid-credential':
             errorMessage = 'Invalid Google credentials';
@@ -789,12 +792,13 @@ class AuthController extends GetxController {
       } else {
         errorMessage = 'An unexpected error occurred';
       }
-      
+
       _errorMessage.value = errorMessage;
       Get.snackbar(
         snackbarTitle,
         errorMessage,
-        backgroundColor: snackbarTitle == 'Sign-In Cancelled' ? Colors.orange : Colors.red,
+        backgroundColor:
+            snackbarTitle == 'Sign-In Cancelled' ? Colors.orange : Colors.red,
         colorText: Colors.white,
         duration: const Duration(seconds: 3),
       );

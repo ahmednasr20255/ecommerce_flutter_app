@@ -16,7 +16,6 @@ class ProfileScreen extends GetView<ProfileController> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -53,13 +52,15 @@ class ProfileScreen extends GetView<ProfileController> {
           child: Column(
             children: [
               TPrimaryHeaderContainer(
-                child: TUserProfileTile(
+                child: Obx(() => TUserProfileTile(
                   userName: controller.user!.displayName,
                   userEmail: controller.user!.email,
-                  imageAsset: controller.user!.photoURL ??
-                      'assets/images/placeholder.png',
+                  imageAsset: 'assets/images/placeholder.png',
+                  imageUrl: controller.user!.photoURL,
                   onEditPressed: () => _showEditProfileDialog(),
-                ),
+                  onImageTap: () => controller.pickAndUploadProfileImage(),
+                  isUploadingImage: controller.isUploadingImage,
+                )),
               ),
               const SizedBox(height: 20),
               TSettingsMenuTile(
