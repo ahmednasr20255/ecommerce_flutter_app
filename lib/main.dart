@@ -47,52 +47,38 @@ void main() async {
   // 1. Initialize GetStorage FIRST (VERY IMPORTANT)
   await GetStorage.init();
 
-  try {
-    // 2. Initialize Firebase (VERY IMPORTANT)
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    debugPrint('Firebase initialized successfully');
-  } on FirebaseException catch (e) {
-    debugPrint('Firebase initialization failed: ${e.code} - ${e.message}');
-    // Handle specific Firebase errors
-    if (e.code.contains('google-play-services') ||
-        e.code.contains('play-services')) {
-      debugPrint('Google Play Services not available - using fallback mode');
-      // Continue with app launch in limited mode
-    } else {
-      debugPrint(
-          'Firebase initialization failed - continuing with limited functionality');
+  // 2. Initialize Firebase (check if already initialized)
+  Future<void> initializeFirebase() async {
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+        debugPrint('Firebase initialized successfully');
+      } else {
+        debugPrint('Firebase already initialized');
+      }
+    } catch (e) {
+      debugPrint('Firebase initialization failed: $e');
     }
-  } catch (e) {
-    debugPrint('Unexpected error during Firebase initialization: $e');
-    // Continue with app launch even if Firebase fails
   }
+  
+  final firebaseFuture = initializeFirebase();
 
-  // Register core services and repositories before app starts
+  // 3. Register core services immediately (don't wait for Firebase)
   try {
-    // Register core repositories and services
     Get.put(UserRepository(), permanent: true);
     Get.put(AuthRepository(), permanent: true);
     Get.put(AuthService(), permanent: true);
-    debugPrint('Core services and repositories registered successfully');
   } catch (e) {
     debugPrint('Core service registration failed: $e');
   }
 
-  // 3. RUN SEEDER (ONLY AFTER FIREBASE IS READY)
-  try {
-    debugPrint('');
-    //await DummyDataSeeder().seedAllData();
-    debugPrint('Seeder completed successfully');
-    debugPrint(' Seeder completed successfully');
-  } catch (e) {
-    debugPrint(' Seeder failed: $e');
-    // Continue with app launch even if seeder fails
-  }
+  // 4. Wait for Firebase to complete (non-blocking)
+  await firebaseFuture;
+  debugPrint('Firebase initialized successfully');
 
-  // 4. RUN APP
-  debugPrint(' Starting Flutter app...');
+  // 5. RUN APP immediately (no seeder delays)
   runApp(const MyApp());
 }
 

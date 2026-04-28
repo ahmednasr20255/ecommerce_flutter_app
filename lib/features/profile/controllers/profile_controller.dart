@@ -8,7 +8,7 @@ import '../../../data/repositories/user_repository.dart';
 
 /// Profile controller for managing user profile with GetX
 class ProfileController extends GetxController {
-  final UserRepository _userRepository = Get.find<UserRepository>();
+  late final UserRepository _userRepository;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   // Reactive state variables
@@ -52,6 +52,7 @@ class ProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _userRepository = Get.find<UserRepository>();
     _initializeControllers();
     _fetchUserData();
   }

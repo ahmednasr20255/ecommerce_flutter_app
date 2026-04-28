@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/appbar.dart';
 import '../../../common/widgets/images/t_vertical_image_text.dart';
-import '../../home/controllers/home_controller.dart';
+import '../controllers/category_controller.dart';
 import 'subcategories_screen.dart';
 
 /// Horizontal list of every shop category; tap opens that category’s products.
@@ -26,7 +26,8 @@ class AllCategoriesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final bottom = MediaQuery.paddingOf(context).bottom;
-    const categories = HomeController.categories;
+    final categoryController = Get.find<CategoryController>();
+    final categories = categoryController.getCategories().map((cat) => cat.name).toList();
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
