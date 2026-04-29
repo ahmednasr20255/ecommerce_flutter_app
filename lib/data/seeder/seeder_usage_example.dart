@@ -9,8 +9,11 @@ import 'dummy_data_seeder.dart';
 class SeederUsageExample {
   /// Run the seeder manually (development only)
   static Future<void> runSeederManually() async {
-    // Ensure Firebase is initialized first
-    await Firebase.initializeApp();
+    // Firebase should already be initialized by main.dart
+    // Check if Firebase is initialized before proceeding
+    if (Firebase.apps.isEmpty) {
+      throw Exception('Firebase not initialized. Please ensure main.dart initializes Firebase first.');
+    }
     
     final seeder = DummyDataSeeder();
     
@@ -27,7 +30,10 @@ class SeederUsageExample {
 
   /// Clear all data (for testing)
   static Future<void> clearAllData() async {
-    await Firebase.initializeApp();
+    // Firebase should already be initialized by main.dart
+    if (Firebase.apps.isEmpty) {
+      throw Exception('Firebase not initialized. Please ensure main.dart initializes Firebase first.');
+    }
     
     final seeder = DummyDataSeeder();
     await seeder.clearAllData();
@@ -35,7 +41,10 @@ class SeederUsageExample {
 
   /// Re-seed data (clear and re-add)
   static Future<void> reseedData() async {
-    await Firebase.initializeApp();
+    // Firebase should already be initialized by main.dart
+    if (Firebase.apps.isEmpty) {
+      throw Exception('Firebase not initialized. Please ensure main.dart initializes Firebase first.');
+    }
     
     final seeder = DummyDataSeeder();
     await seeder.clearAllData();

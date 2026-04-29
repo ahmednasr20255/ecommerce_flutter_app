@@ -10,8 +10,9 @@ import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../home/controllers/home_controller.dart';
+import '../../home/controllers/banner_controller.dart';
 import '../../home/widgets/horizontal_categories.dart';
-import '../../home/widgets/home_carousel.dart';
+import '../../home/widgets/promo_slider.dart';
 import '../../product/screens/product_detail_screen.dart';
 import '../../shop/screens/all_categories_screen.dart';
 import '../../shop/screens/all_products_screen.dart';
@@ -23,6 +24,52 @@ class ProductScreen extends GetView<HomeController> {
 
   void _openAllProducts() {
     Get.to(() => const AllProductsScreen());
+  }
+
+  /// Build dynamic banners with debug safety
+  Widget _buildDynamicBanners() {
+    try {
+      // Check if BannerController is available
+      if (!Get.isRegistered<BannerController>()) {
+        debugPrint('ERROR: BannerController not found in ProductScreen. Make sure HomeBinding is used.');
+        // Fallback to empty container with error message
+        return Container(
+          height: 180,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: Colors.red.shade50,
+            border: Border.all(color: Colors.red.shade200),
+          ),
+          child: const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline, color: Colors.red, size: 32),
+                SizedBox(height: 8),
+                Text('Banner system not available', style: TextStyle(color: Colors.red)),
+                SizedBox(height: 4),
+                Text('Please check HomeBinding', style: TextStyle(fontSize: 12, color: Colors.red)),
+              ],
+            ),
+          ),
+        );
+      }
+
+      // Return dynamic promo slider
+      return const TPromoSlider();
+    } catch (e) {
+      debugPrint('ERROR building dynamic banners: $e');
+      return Container(
+        height: 180,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: Colors.grey.shade200,
+        ),
+        child: const Center(
+          child: Icon(Icons.broken_image, color: Colors.grey, size: 32),
+        ),
+      );
+    }
   }
 
   @override
@@ -61,15 +108,9 @@ class ProductScreen extends GetView<HomeController> {
             ),
           ),
           const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: THomeCarousel(
-              images: [
-                'assets/images/banners/banner1.jpg',
-                'assets/images/banners/banner2.jpg',
-                'assets/images/banners/banner3.jpg',
-              ],
-            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _buildDynamicBanners(),
           ),
           const SizedBox(height: 8),
           TSectionHeading(

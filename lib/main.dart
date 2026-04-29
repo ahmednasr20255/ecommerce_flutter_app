@@ -60,23 +60,22 @@ void main() async {
       }
     } catch (e) {
       debugPrint('Firebase initialization failed: $e');
+      // Don't rethrow, allow app to continue with partial functionality
     }
   }
   
-  final firebaseFuture = initializeFirebase();
+  // 3. Initialize Firebase FIRST and wait for completion
+  await initializeFirebase();
 
-  // 3. Register core services immediately (don't wait for Firebase)
+  // 4. Register core services AFTER Firebase is ready
   try {
     Get.put(UserRepository(), permanent: true);
     Get.put(AuthRepository(), permanent: true);
     Get.put(AuthService(), permanent: true);
+    debugPrint('Core services registered successfully');
   } catch (e) {
     debugPrint('Core service registration failed: $e');
   }
-
-  // 4. Wait for Firebase to complete (non-blocking)
-  await firebaseFuture;
-  debugPrint('Firebase initialized successfully');
 
   // 5. RUN APP immediately (no seeder delays)
   runApp(const MyApp());
