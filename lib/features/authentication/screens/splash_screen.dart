@@ -1,9 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+
+import '../../../data/controllers/app_start_controller.dart';
 
 /// Splash Screen for handling initial app navigation
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Force navigation after 3 seconds if AppStartController doesn't work
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        debugPrint('SplashScreen timeout - forcing navigation');
+        // Get the AppStartController and trigger navigation manually
+        final controller = Get.find<AppStartController>();
+        controller.handleAppStart();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

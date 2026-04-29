@@ -50,13 +50,17 @@ void main() async {
   // 2. Initialize Firebase (check if already initialized)
   Future<void> initializeFirebase() async {
     try {
+      debugPrint('Checking Firebase initialization status...');
+      debugPrint('Firebase.apps.length: ${Firebase.apps.length}');
+      
       if (Firebase.apps.isEmpty) {
+        debugPrint('Initializing Firebase for the first time...');
         await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
         );
         debugPrint('Firebase initialized successfully');
       } else {
-        debugPrint('Firebase already initialized');
+        debugPrint('Firebase already initialized - skipping');
       }
     } catch (e) {
       debugPrint('Firebase initialization failed: $e');

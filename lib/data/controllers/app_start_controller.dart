@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 /// App Start Controller for handling initial navigation logic
 class AppStartController extends GetxController {
@@ -11,11 +12,14 @@ class AppStartController extends GetxController {
   @override
   void onReady() {
     super.onReady();
-    _handleAppStart();
+    handleAppStart();
   }
 
   /// Handle app start navigation logic
-  void _handleAppStart() async {
+  void handleAppStart() async {
+    debugPrint('=== App Start Controller ===');
+    debugPrint('Firebase.apps.length: ${Firebase.apps.length}');
+    
     // Read isFirstTime from GetStorage (default = true)
     final bool isFirstTime = _storage.read('isFirstTime') ?? true;
     
