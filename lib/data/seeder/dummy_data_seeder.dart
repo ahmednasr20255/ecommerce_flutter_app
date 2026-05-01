@@ -2,16 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 /// Production-Safe Firebase Dummy Data Seeder
-/// 
+///
 /// This seeder is designed to populate Firestore with initial mock data
 /// while preventing any data duplication using Firestore flags.
 class DummyDataSeeder {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
   /// Main method to seed all data to Firestore (production-safe)
-  Future<void> seedAllData() async {
+  static Future<void> seedAllData() async {
     debugPrint('=== Starting Production-Safe Firebase Data Seeding ===');
-    
+
     try {
       // Check if already seeded
       final isAlreadySeeded = await checkIfAlreadySeeded();
@@ -24,19 +22,19 @@ class DummyDataSeeder {
       debugPrint('Seeding categories...');
       await seedCategories();
       debugPrint('Categories seeded successfully');
-      
+
       debugPrint('Seeding brands...');
       await seedBrands();
       debugPrint('Brands seeded successfully');
-      
+
       debugPrint('Seeding products...');
       await seedProducts();
       debugPrint('Products seeded successfully');
-      
+
       // Mark as seeded
       await markAsSeeded();
       debugPrint('Marked as seeded in Firestore');
-      
+
       debugPrint('=== Production-Safe Data Seeding Completed Successfully ===');
     } catch (e) {
       debugPrint('=== Production-Safe Data Seeding Failed ===');
@@ -47,9 +45,11 @@ class DummyDataSeeder {
   }
 
   /// Check if data has already been seeded using Firestore flag
-  Future<bool> checkIfAlreadySeeded() async {
+  static Future<bool> checkIfAlreadySeeded() async {
     try {
-      final doc = await _firestore.collection('app_config').doc('seed_status').get();
+      final firestore = FirebaseFirestore.instance;
+      final doc =
+          await firestore.collection('app_config').doc('seed_status').get();
       return doc.exists && doc.data()?['seeded'] == true;
     } catch (e) {
       debugPrint('Error checking seed status: $e');
@@ -58,9 +58,10 @@ class DummyDataSeeder {
   }
 
   /// Mark seeding as completed in Firestore
-  Future<void> markAsSeeded() async {
+  static Future<void> markAsSeeded() async {
     try {
-      await _firestore.collection('app_config').doc('seed_status').set({
+      final firestore = FirebaseFirestore.instance;
+      await firestore.collection('app_config').doc('seed_status').set({
         'seeded': true,
         'timestamp': FieldValue.serverTimestamp(),
       });
@@ -72,10 +73,23 @@ class DummyDataSeeder {
   }
 
   /// Seed categories collection with fixed document IDs
-  Future<void> seedCategories() async {
+  static Future<void> seedCategories() async {
+    debugPrint('Checking existing categories...');
+
+    // Check if categories already exist
+    final firestore = FirebaseFirestore.instance;
+    final categoriesSnapshot = await firestore.collection('categories').get();
+    if (categoriesSnapshot.docs.isNotEmpty) {
+      debugPrint(
+          'Categories already exist (${categoriesSnapshot.docs.length} found). Skipping categories seeding.');
+      return;
+    }
+
+    debugPrint('Seeding categories...');
+
     final categories = [
       {
-        'id': 'cat_1',
+        'id': 'cat_clothes',
         'name': 'Clothes',
         'image': 'assets/images/products/clothes/clothes_1.png',
         'description': 'Fashion apparel and clothing items',
@@ -84,7 +98,7 @@ class DummyDataSeeder {
         'createdAt': Timestamp.now(),
       },
       {
-        'id': 'cat_2',
+        'id': 'cat_electronics',
         'name': 'Electronics',
         'image': 'assets/images/products/electronics/electronics_1.png',
         'description': 'Electronic devices and gadgets',
@@ -93,7 +107,7 @@ class DummyDataSeeder {
         'createdAt': Timestamp.now(),
       },
       {
-        'id': 'cat_3',
+        'id': 'cat_shoes',
         'name': 'Shoes',
         'image': 'assets/images/products/shoes/shoes_1.png',
         'description': 'Footwear for all occasions',
@@ -102,28 +116,28 @@ class DummyDataSeeder {
         'createdAt': Timestamp.now(),
       },
       {
-        'id': 'cat_4',
-        'name': 'Beauty',
-        'image': 'assets/images/products/Beauty/beauty_1.png',
-        'description': 'Cosmetics and beauty products',
+        'id': 'cat_accessories',
+        'name': 'Accessories',
+        'image': 'assets/images/products/accessories/accessories_1.png',
+        'description': 'Fashion accessories and items',
         'isActive': true,
         'sortOrder': 4,
         'createdAt': Timestamp.now(),
       },
       {
-        'id': 'cat_5',
-        'name': 'Sports',
-        'image': 'assets/images/products/sports/sports_1.png',
-        'description': 'Sports equipment and accessories',
+        'id': 'cat_beauty',
+        'name': 'Beauty',
+        'image': 'assets/images/products/Beauty/beauty_1.png',
+        'description': 'Cosmetics and beauty products',
         'isActive': true,
         'sortOrder': 5,
         'createdAt': Timestamp.now(),
       },
       {
-        'id': 'cat_6',
-        'name': 'Furniture',
-        'image': 'assets/images/products/furniture/furniture_1.png',
-        'description': 'Home furniture and decor',
+        'id': 'cat_sports',
+        'name': 'Sports',
+        'image': 'assets/images/products/sports/sports_1.png',
+        'description': 'Sports equipment and accessories',
         'isActive': true,
         'sortOrder': 6,
         'createdAt': Timestamp.now(),
@@ -132,10 +146,13 @@ class DummyDataSeeder {
 
     int successCount = 0;
     int failureCount = 0;
-    
+
     for (final category in categories) {
       try {
-        await _firestore.collection('categories').doc(category['id'] as String).set(category);
+        await firestore
+            .collection('categories')
+            .doc(category['id'] as String)
+            .set(category);
         debugPrint('  - Added category: ${category['name']}');
         successCount++;
       } catch (e) {
@@ -143,12 +160,25 @@ class DummyDataSeeder {
         failureCount++;
       }
     }
-    
-    debugPrint('Categories seeding completed: $successCount success, $failureCount failures');
+
+    debugPrint(
+        'Categories seeding completed: $successCount success, $failureCount failures');
   }
 
   /// Seed brands collection with fixed document IDs
-  Future<void> seedBrands() async {
+  static Future<void> seedBrands() async {
+    debugPrint('Checking existing brands...');
+
+    // Check if brands already exist
+    final firestore = FirebaseFirestore.instance;
+    final brandsSnapshot = await firestore.collection('brands').get();
+    if (brandsSnapshot.docs.isNotEmpty) {
+      debugPrint(
+          'Brands already exist (${brandsSnapshot.docs.length} found). Skipping brands seeding.');
+      return;
+    }
+
+    debugPrint('Seeding brands...');
     final brands = [
       {
         'id': 'brand_1',
@@ -201,7 +231,7 @@ class DummyDataSeeder {
       {
         'id': 'brand_5',
         'name': 'H&M',
-        'image': 'assets/images/products/clothes/clothes_1.png',
+        'image': 'assets/images/products/clothes/clothes_2.png',
         'description': 'Fashion and quality at the best price',
         'website': 'https://www.hm.com',
         'isVerified': true,
@@ -250,10 +280,13 @@ class DummyDataSeeder {
 
     int successCount = 0;
     int failureCount = 0;
-    
+
     for (final brand in brands) {
       try {
-        await _firestore.collection('brands').doc(brand['id'] as String).set(brand);
+        await firestore
+            .collection('brands')
+            .doc(brand['id'] as String)
+            .set(brand);
         debugPrint('  - Added brand: ${brand['name']}');
         successCount++;
       } catch (e) {
@@ -261,17 +294,32 @@ class DummyDataSeeder {
         failureCount++;
       }
     }
-    
-    debugPrint('Brands seeding completed: $successCount success, $failureCount failures');
+
+    debugPrint(
+        'Brands seeding completed: $successCount success, $failureCount failures');
   }
 
   /// Seed products collection with fixed document IDs
-  Future<void> seedProducts() async {
+  static Future<void> seedProducts() async {
+    debugPrint('Checking existing products...');
+
+    // Check if products already exist
+    final firestore = FirebaseFirestore.instance;
+    final productsSnapshot = await firestore.collection('products').get();
+    if (productsSnapshot.docs.isNotEmpty) {
+      debugPrint(
+          'Products already exist (${productsSnapshot.docs.length} found). Skipping products seeding.');
+      return;
+    }
+
+    debugPrint('Seeding products...');
+
     try {
       // Get category and brand references for linking
-      final categorySnapshot = await _firestore.collection('categories').get();
-      final brandSnapshot = await _firestore.collection('brands').get();
-      debugPrint('Retrieved ${categorySnapshot.docs.length} categories and ${brandSnapshot.docs.length} brands');
+      final categorySnapshot = await firestore.collection('categories').get();
+      final brandSnapshot = await firestore.collection('brands').get();
+      debugPrint(
+          'Retrieved ${categorySnapshot.docs.length} categories and ${brandSnapshot.docs.length} brands');
 
       // Create maps for easy lookup
       final categoryMap = {
@@ -285,7 +333,8 @@ class DummyDataSeeder {
         {
           'id': 'prod_1',
           'title': 'Blue T-Shirt',
-          'description': 'Comfortable cotton blue t-shirt perfect for casual wear',
+          'description':
+              'Comfortable cotton blue t-shirt perfect for casual wear',
           'brand': 'Zara',
           'brandId': brandMap['Zara'],
           'categoryId': categoryMap['Clothes'],
@@ -363,7 +412,8 @@ class DummyDataSeeder {
         {
           'id': 'prod_3',
           'title': 'Sneakers',
-          'description': 'Comfortable running sneakers with excellent cushioning',
+          'description':
+              'Comfortable running sneakers with excellent cushioning',
           'brand': 'Nike',
           'brandId': brandMap['Nike'],
           'categoryId': categoryMap['Shoes'],
@@ -480,7 +530,8 @@ class DummyDataSeeder {
         {
           'id': 'prod_6',
           'title': 'Modern Sofa',
-          'description': 'Comfortable modern sofa with premium fabric and stylish design.',
+          'description':
+              'Comfortable modern sofa with premium fabric and stylish design.',
           'brand': 'IKEA',
           'brandId': brandMap['IKEA'],
           'categoryId': categoryMap['Furniture'],
@@ -502,6 +553,45 @@ class DummyDataSeeder {
           'isActive': true,
           'createdAt': Timestamp.now(),
         },
+        {
+          'id': 'prod_7',
+          'title': 'Red Dress',
+          'description': 'Elegant red dress suitable for special occasions',
+          'brand': 'H&M',
+          'brandId': brandMap['H&M'],
+          'categoryId': categoryMap['Clothes'],
+          'categoryName': 'Clothes',
+          'images': ['assets/images/products/clothes/clothes_2.png'],
+          'variations': [
+            {
+              'id': 'var_7_1',
+              'size': 'S',
+              'color': 'Red',
+              'price': 50.0,
+              'stock': 30,
+            },
+            {
+              'id': 'var_7_2',
+              'size': 'M',
+              'color': 'Red',
+              'price': 50.0,
+              'stock': 45,
+            },
+            {
+              'id': 'var_7_3',
+              'size': 'L',
+              'color': 'Red',
+              'price': 50.0,
+              'stock': 35,
+            },
+          ],
+          'tags': ['dress', 'red', 'fashion', 'women'],
+          'rating': 4.5,
+          'reviewCount': 110,
+          'isFeatured': false,
+          'isActive': true,
+          'createdAt': Timestamp.now(),
+        },
       ];
 
       // Track brand product counts
@@ -511,10 +601,13 @@ class DummyDataSeeder {
 
       for (final product in products) {
         try {
-          await _firestore.collection('products').doc(product['id'] as String).set(product);
+          await firestore
+              .collection('products')
+              .doc(product['id'] as String)
+              .set(product);
           debugPrint('  - Added product: ${product['title']}');
           successCount++;
-          
+
           // Update brand product count
           final brandName = product['brand'] as String?;
           if (brandName != null) {
@@ -528,8 +621,9 @@ class DummyDataSeeder {
 
       // Update brand product counts
       await _updateBrandProductCounts(brandCountMap);
-      
-      debugPrint('Products seeding completed: $successCount success, $failureCount failures');
+
+      debugPrint(
+          'Products seeding completed: $successCount success, $failureCount failures');
     } catch (e) {
       debugPrint('Error in seedProducts: $e');
       rethrow;
@@ -537,19 +631,21 @@ class DummyDataSeeder {
   }
 
   /// Update brand product counts after adding products
-  Future<void> _updateBrandProductCounts(Map<String, int> brandCountMap) async {
+  static Future<void> _updateBrandProductCounts(
+      Map<String, int> brandCountMap) async {
     debugPrint('Updating brand product counts...');
-    
+
     try {
-      final brandSnapshot = await _firestore.collection('brands').get();
-      
+      final firestore = FirebaseFirestore.instance;
+      final brandSnapshot = await firestore.collection('brands').get();
+
       int successCount = 0;
       int failureCount = 0;
-      
+
       for (final brandDoc in brandSnapshot.docs) {
         final brandName = brandDoc['name'] as String?;
         final productCount = brandCountMap[brandName] ?? 0;
-        
+
         try {
           await brandDoc.reference.update({'productCount': productCount});
           debugPrint('  - Updated $brandName product count: $productCount');
@@ -559,8 +655,9 @@ class DummyDataSeeder {
           failureCount++;
         }
       }
-      
-      debugPrint('Brand product count updates completed: $successCount success, $failureCount failures');
+
+      debugPrint(
+          'Brand product count updates completed: $successCount success, $failureCount failures');
     } catch (e) {
       debugPrint('Failed to update brand product counts: $e');
       debugPrint('Stack trace: ${StackTrace.current}');
@@ -568,15 +665,15 @@ class DummyDataSeeder {
   }
 
   /// Clear all data (useful for testing)
-  Future<void> clearAllData() async {
+  static Future<void> clearAllData() async {
     debugPrint('=== Clearing All Data ===');
-    
+
     try {
       await _clearCollection('products');
       await _clearCollection('brands');
       await _clearCollection('categories');
       await _clearCollection('app_config');
-      
+
       debugPrint('=== Data Clearing Completed ===');
     } catch (e) {
       debugPrint('=== Data Clearing Failed ===');
@@ -586,11 +683,12 @@ class DummyDataSeeder {
   }
 
   /// Clear a single collection
-  Future<void> _clearCollection(String collectionName) async {
+  static Future<void> _clearCollection(String collectionName) async {
     debugPrint('Clearing $collectionName...');
-    
-    final snapshot = await _firestore.collection(collectionName).get();
-    
+
+    final firestore = FirebaseFirestore.instance;
+    final snapshot = await firestore.collection(collectionName).get();
+
     for (final doc in snapshot.docs) {
       try {
         await doc.reference.delete();
@@ -599,7 +697,7 @@ class DummyDataSeeder {
         debugPrint('  - Failed to delete ${doc.id}: $e');
       }
     }
-    
+
     debugPrint('$collectionName cleared.');
   }
 }

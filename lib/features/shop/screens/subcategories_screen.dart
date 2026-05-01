@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/appbar.dart';
 import '../../../common/widgets/products/horizontal_product_card.dart';
-import '../../cart/bindings/cart_binding.dart';
 import '../../home/controllers/home_controller.dart';
+import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../product/screens/product_detail_screen.dart';
@@ -123,10 +123,13 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
 
   late final Future<List<Map<String, dynamic>>> _productsFuture =
       widget.showAllProducts
-          ? Future.value(
-              List<Map<String, dynamic>>.from(HomeController.allProducts),
-            )
+          ? _loadAllProducts()
           : _loadProductsForCategory(widget.category ?? 'Clothes');
+
+  static Future<List<Map<String, dynamic>>> _loadAllProducts() async {
+    final controller = Get.find<HomeController>();
+    return controller.products.map((product) => product.toMap()).toList();
+  }
 
   static Future<List<Map<String, dynamic>>> _loadProductsForCategory(
     String category,

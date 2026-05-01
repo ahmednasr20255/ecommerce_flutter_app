@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+
+import '../../../data/models/product_model.dart';
+import '../../../data/repositories/product_repository.dart';
 
 class HomeController extends GetxController {
   final RxInt currentBannerIndex = 0.obs;
@@ -6,58 +10,17 @@ class HomeController extends GetxController {
   final RxString selectedCategory = 'Clothes'.obs;
   final RxMap<String, List<String>> categoryImages =
       <String, List<String>>{}.obs;
+  final RxBool _isLoading = false.obs;
+  final RxString _errorMessage = ''.obs;
 
-  static const List<Map<String, dynamic>> allProducts = [
-    {
-      'title': 'Blue T-Shirt',
-      'brand': 'Zara',
-      'price': 25.0,
-      'image': 'assets/images/products/clothes/clothes_1.png',
-      'discount': '-20%',
-    },
-    {
-      'title': 'Red Dress',
-      'brand': 'H&M',
-      'price': 50.0,
-      'image': 'assets/images/products/clothes/clothes_2.png',
-      'discount': '-15%',
-    },
-    {
-      'title': 'Sneakers',
-      'brand': 'Nike',
-      'price': 80.0,
-      'image': 'assets/images/products/shoes/shoes_1.png',
-      'discount': '-30%',
-    },
-    {
-      'title': 'Leather Belt',
-      'brand': 'Zara',
-      'price': 30.0,
-      'image': 'assets/images/products/accessories/accessories_1.png',
-      'discount': '-10%',
-    },
-    {
-      'title': 'Bluetooth Headset',
-      'brand': 'Apple',
-      'price': 95.0,
-      'image': 'assets/images/products/electronics/electronics_1.png',
-      'discount': '-18%',
-    },
-    {
-      'title': 'Skin Care Set',
-      'brand': 'Sephora',
-      'price': 42.0,
-      'image': 'assets/images/products/Beauty/beauty_1.png',
-      'discount': '-12%',
-    },
-    {
-      'title': 'Training Shorts',
-      'brand': 'Adidas',
-      'price': 35.0,
-      'image': 'assets/images/products/sports/sports_1.png',
-      'discount': '-22%',
-    },
-  ];
+  // Reactive products list from Firestore
+  final RxList<ProductModel> _products = <ProductModel>[].obs;
+  late final ProductRepository _productRepository;
+
+  // Getters
+  List<ProductModel> get products => _products;
+  bool get isLoading => _isLoading.value;
+  String get errorMessage => _errorMessage.value;
 
   static const List<String> categories = [
     'Clothes',
@@ -67,6 +30,49 @@ class HomeController extends GetxController {
     'Beauty',
     'Sports',
   ];
+
+  /// Fetch products from Firestore
+  Future<void> fetchProducts() async {
+    try {
+      _isLoading.value = true;
+      _errorMessage.value = '';
+
+      debugPrint("Fetching products from Firestore...");
+
+      final products = await _productRepository.getAllProducts();
+      
+      _products.assignAll(products);
+      
+      debugPrint("Products loaded: ${products.length}");
+    } catch (e) {
+      _errorMessage.value = 'Failed to load products';
+      debugPrint("Error fetching products: $e");
+    } finally {
+      _isLoading.value = false;
+    }
+  }
+
+  /// Refresh products (force fetch from Firestore)
+  Future<void> refreshProducts() async {
+    try {
+      _isLoading.value = true;
+      _errorMessage.value = '';
+
+      debugPrint("Force refreshing products from Firestore...");
+
+      // Force refresh from repository
+      final products = await _productRepository.getAllProducts(forceRefresh: true);
+      
+      _products.assignAll(products);
+      
+      debugPrint("Products force refreshed: ${products.length}");
+    } catch (e) {
+      _errorMessage.value = 'Failed to refresh products';
+      debugPrint("Error force refreshing products: $e");
+    } finally {
+      _isLoading.value = false;
+    }
+  }
 
   void onBannerChanged(int index) {
     currentBannerIndex.value = index;
@@ -80,14 +86,44 @@ class HomeController extends GetxController {
     searchQuery.value = value;
   }
 
-  List<Map<String, dynamic>> get filteredProducts {
+  /// Get filtered products based on search query
+  List<ProductModel> get filteredProducts {
     final query = searchQuery.value.trim().toLowerCase();
-    if (query.isEmpty) return allProducts;
-    return allProducts.where((product) {
-      final title = (product['title'] as String).toLowerCase();
-      final brand = (product['brand'] as String).toLowerCase();
+    if (query.isEmpty) return _products;
+    return _products.where((product) {
+      final title = product.title.toLowerCase();
+      final brand = product.brand.toLowerCase();
       return title.contains(query) || brand.contains(query);
     }).toList();
+  }
+
+  /// Get products by category
+  List<ProductModel> getProductsByCategory(String category) {
+    return _products.where((product) {
+      // Map category name to categoryId
+      final categoryId = _getCategoryId(category);
+      return product.categoryId == categoryId;
+    }).toList();
+  }
+
+  /// Get category ID from category name
+  String _getCategoryId(String categoryName) {
+    switch (categoryName) {
+      case 'Clothes':
+        return 'cat_clothes';
+      case 'Electronics':
+        return 'cat_electronics';
+      case 'Shoes':
+        return 'cat_shoes';
+      case 'Accessories':
+        return 'cat_accessories';
+      case 'Beauty':
+        return 'cat_beauty';
+      case 'Sports':
+        return 'cat_sports';
+      default:
+        return 'cat_other';
+    }
   }
 
   List<String> imagesForCategory(String category) {
@@ -124,7 +160,15 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    
+    // Initialize ProductRepository
+    _productRepository = ProductRepository();
+    
+    // Load category images
     loadCategoryImages();
+    
+    // Fetch products from Firestore
+    fetchProducts();
   }
 }
 

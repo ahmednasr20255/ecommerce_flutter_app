@@ -14,6 +14,7 @@ import '../widgets/t_product_reviews_section.dart';
 import '../widgets/t_rating_and_share.dart';
 import 'product_reviews_screen.dart';
 import '../widgets/t_variation_choice_chips_section.dart';
+import '../../../data/models/product_model.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
@@ -77,6 +78,25 @@ class ProductDetailScreen extends StatefulWidget {
       description: product['description'] as String?,
       colorOptions: colors,
       sizeOptions: sizes,
+    );
+  }
+
+  /// Builds detail view from a ProductModel
+  factory ProductDetailScreen.fromProductModel(ProductModel product) {
+    final variation = product.defaultVariation;
+    return ProductDetailScreen(
+      title: product.title,
+      brand: product.brand,
+      price: variation.price,
+      originalPrice: variation.price * 1.25, // No discount info in ProductModel
+      images: product.images,
+      discountLabel: null, // No discount info in ProductModel
+      productData: product.toMap(),
+      description: product.description,
+      colorOptions: [variation.color], // Single variation
+      sizeOptions: [variation.size], // Single variation
+      rating: product.rating,
+      reviewCount: product.reviewCount,
     );
   }
 

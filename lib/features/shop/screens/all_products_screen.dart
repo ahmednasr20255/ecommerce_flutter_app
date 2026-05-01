@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/appbar.dart';
 import '../../home/controllers/home_controller.dart';
@@ -11,6 +12,7 @@ class AllProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final controller = Get.find<HomeController>();
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
@@ -23,8 +25,8 @@ class AllProductsScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: const SortableProducts(
-        products: HomeController.allProducts,
+      body: SortableProducts(
+        products: controller.products.map((product) => product.toMap()).toList(),
       ),
     );
   }

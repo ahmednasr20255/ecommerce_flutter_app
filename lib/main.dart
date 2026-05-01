@@ -8,6 +8,7 @@ import '../config/firebase_options.dart';
 import 'data/repositories/user_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/services/auth_service.dart';
+import 'data/seeder/dummy_data_seeder.dart';
 
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/bindings/auth_binding.dart';
@@ -81,8 +82,28 @@ void main() async {
     debugPrint('Core service registration failed: $e');
   }
 
-  // 5. RUN APP immediately (no seeder delays)
+  // 5. Run one-time product seeding (non-blocking)
+  // This runs in background and won't delay app startup
+  _runOneTimeSeedingInBackground();
+
+  // 6. RUN APP immediately (seeding runs in background)
   runApp(const MyApp());
+}
+
+/// Run one-time seeding in background (non-blocking)
+void _runOneTimeSeedingInBackground() {
+  // Run seeding without blocking app startup
+  Future.microtask(() async {
+    try {
+      debugPrint('Starting Dummy Data Seeding for complete dataset...');
+      await DummyDataSeeder.seedAllData();
+      
+      debugPrint('Dummy Data Seeding completed');
+    } catch (e) {
+      debugPrint('Dummy Data Seeding failed: $e');
+      // Don't crash app if seeding fails
+    }
+  });
 }
 
 class MyApp extends StatelessWidget {

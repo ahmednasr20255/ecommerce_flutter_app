@@ -6,7 +6,6 @@ import '../../../common/widgets/headings/t_section_heading.dart';
 import '../../../common/widgets/layouts/grid_layout.dart';
 import '../../../common/widgets/products/product_card.dart';
 import '../../../common/widgets/search/t_search_bar.dart';
-import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../home/controllers/home_controller.dart';
@@ -17,6 +16,7 @@ import '../../product/screens/product_detail_screen.dart';
 import '../../shop/screens/all_categories_screen.dart';
 import '../../shop/screens/all_products_screen.dart';
 import '../../shop/screens/subcategories_screen.dart';
+import '../../../data/models/product_model.dart';
 
 /// Main home tab: discovery, categories, and popular products grid.
 class ProductScreen extends GetView<HomeController> {
@@ -189,6 +189,57 @@ class ProductScreen extends GetView<HomeController> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Obx(() {
+              // Show loading state
+              if (controller.isLoading) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Loading products...',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              // Show error state
+              if (controller.errorMessage.isNotEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: colorScheme.error,
+                          size: 48,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Failed to load products',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.error,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: controller.refreshProducts,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
               final filteredProducts = controller.filteredProducts;
               if (filteredProducts.isEmpty) {
                 return Padding(
@@ -202,22 +253,23 @@ class ProductScreen extends GetView<HomeController> {
                   ),
                 );
               }
+
               return TGridLayout(
                 itemCount: filteredProducts.length,
                 itemBuilder: (_, index) {
                   final product = filteredProducts[index];
                   return TProductCardVertical(
-                    title: product['title'] as String,
-                    brand: product['brand'] as String,
-                    price: product['price'] as double,
-                    image: product['image'] as String,
-                    discountText: product['discount'] as String,
-                    productData: product,
+                    title: product.title,
+                    brand: product.brand,
+                    price: product.defaultVariation.price,
+                    image: product.images.isNotEmpty ? product.images.first : '',
+                    discountText: '', // ProductModel doesn't have discount field
+                    productData: product.toMap(), // Convert to map for compatibility
                     onTap: () => Get.to(
-                      () => ProductDetailScreen.fromProduct(product),
+                      () => ProductDetailScreen.fromProductModel(product),
                     ),
                     onAddToCart: () =>
-                        ProductScreen._addProductMapToCart(context, product),
+                        ProductScreen._addProductModelToCart(context, product),
                   );
                 },
               );
@@ -229,37 +281,33 @@ class ProductScreen extends GetView<HomeController> {
     );
   }
 
-  static void _addProductMapToCart(
-      BuildContext context, Map<String, dynamic> p) {
-    if (!Get.isRegistered<CartController>()) {
-      CartBinding().dependencies();
+  /// Add ProductModel to cart (helper method)
+  static void _addProductModelToCart(BuildContext context, ProductModel product) {
+    try {
+      // Get cart controller
+      final cartController = Get.find<CartController>();
+      
+      // Create cart line item from ProductModel
+      final cartItem = CartLineItem.fromProductModel(product);
+      
+      // Add to cart using correct method
+      cartController.addOrIncrementLine(cartItem);
+      
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Product added to cart'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to add product to cart: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
-    final cart = Get.find<CartController>();
-    final title = p['title'] as String;
-    final image = p['image'] as String;
-    final brand = p['brand'] as String;
-    final price = p['price'] as double;
-    const size = 'M';
-    const color = 'Black';
-    final id = '$title|$size|$color|$image';
-    cart.addOrIncrementLine(
-      CartLineItem(
-        id: id,
-        image: image,
-        brand: brand,
-        title: title,
-        size: size,
-        color: color,
-        unitPrice: price,
-        quantity: 1,
-      ),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Added "$title" to cart'),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
   }
 }

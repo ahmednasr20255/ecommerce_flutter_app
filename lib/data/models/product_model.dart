@@ -31,6 +31,18 @@ class ProductVariation {
     );
   }
 
+  /// Create from Map
+  factory ProductVariation.fromMap(Map<String, dynamic> data) {
+    return ProductVariation(
+      id: data['id'] as String? ?? '',
+      size: data['size'] as String? ?? '',
+      color: data['color'] as String? ?? '',
+      price: (data['price'] as num?)?.toDouble() ?? 0.0,
+      stock: data['stock'] as int? ?? 0,
+      image: data['image'] as String?,
+    );
+  }
+
   /// Convert to Firestore document
   Map<String, dynamic> toFirestore() {
     return {
@@ -87,7 +99,7 @@ class ProductModel {
     // Parse variations
     final variationsData = data['variations'] as List? ?? [];
     final variations = variationsData
-        .map((v) => ProductVariation.fromFirestore(v as DocumentSnapshot))
+        .map((v) => ProductVariation.fromMap(v as Map<String, dynamic>))
         .toList();
 
     return ProductModel(
@@ -154,6 +166,27 @@ class ProductModel {
   /// Get available colors
   List<String> get availableColors {
     return variations.map((v) => v.color).toSet().toList();
+  }
+
+  /// Convert to map for compatibility with existing UI components
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'brand': brand,
+      'price': defaultVariation.price,
+      'image': images.isNotEmpty ? images.first : '',
+      'size': defaultVariation.size,
+      'color': defaultVariation.color,
+      'categoryId': categoryId,
+      'description': description,
+      'rating': rating,
+      'reviewCount': reviewCount,
+      'isActive': isActive,
+      'isFeatured': isFeatured,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+    };
   }
 
   /// Create copy with updated fields

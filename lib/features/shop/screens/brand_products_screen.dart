@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/appbar.dart';
 import '../../home/controllers/home_controller.dart';
@@ -16,8 +17,10 @@ class BrandProductsScreen extends StatelessWidget {
 
   /// Filter products by brand name
   List<Map<String, dynamic>> _getBrandProducts() {
-    return HomeController.allProducts
-        .where((product) => product['brand'] as String == brand.name)
+    final controller = Get.find<HomeController>();
+    return controller.products
+        .where((product) => product.brand == brand.name)
+        .map((product) => product.toMap())
         .toList();
   }
 
