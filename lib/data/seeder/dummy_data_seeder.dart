@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 /// Production-Safe Firebase Dummy Data Seeder
-/// 
+///
 /// This seeder is designed to populate Firestore with initial mock data
 /// while preventing any data duplication using Firestore flags.
 class DummyDataSeeder {
@@ -11,7 +11,7 @@ class DummyDataSeeder {
   /// Main method to seed all data to Firestore (production-safe)
   Future<void> seedAllData() async {
     debugPrint('=== Starting Production-Safe Firebase Data Seeding ===');
-    
+
     try {
       // Check if already seeded
       final isAlreadySeeded = await checkIfAlreadySeeded();
@@ -24,19 +24,19 @@ class DummyDataSeeder {
       debugPrint('Seeding categories...');
       await seedCategories();
       debugPrint('Categories seeded successfully');
-      
+
       debugPrint('Seeding brands...');
       await seedBrands();
       debugPrint('Brands seeded successfully');
-      
+
       debugPrint('Seeding products...');
       await seedProducts();
       debugPrint('Products seeded successfully');
-      
+
       // Mark as seeded
       await markAsSeeded();
       debugPrint('Marked as seeded in Firestore');
-      
+
       debugPrint('=== Production-Safe Data Seeding Completed Successfully ===');
     } catch (e) {
       debugPrint('=== Production-Safe Data Seeding Failed ===');
@@ -49,7 +49,8 @@ class DummyDataSeeder {
   /// Check if data has already been seeded using Firestore flag
   Future<bool> checkIfAlreadySeeded() async {
     try {
-      final doc = await _firestore.collection('app_config').doc('seed_status').get();
+      final doc =
+          await _firestore.collection('app_config').doc('seed_status').get();
       return doc.exists && doc.data()?['seeded'] == true;
     } catch (e) {
       debugPrint('Error checking seed status: $e');
@@ -121,9 +122,9 @@ class DummyDataSeeder {
       },
       {
         'id': 'cat_6',
-        'name': 'Furniture',
-        'image': 'assets/images/products/furniture/furniture_1.png',
-        'description': 'Home furniture and decor',
+        'name': 'Accessories',
+        'image': 'assets/images/products/accessories/accessories_1.png',
+        'description': 'comfortable belt',
         'isActive': true,
         'sortOrder': 6,
         'createdAt': Timestamp.now(),
@@ -132,10 +133,13 @@ class DummyDataSeeder {
 
     int successCount = 0;
     int failureCount = 0;
-    
+
     for (final category in categories) {
       try {
-        await _firestore.collection('categories').doc(category['id'] as String).set(category);
+        await _firestore
+            .collection('categories')
+            .doc(category['id'] as String)
+            .set(category);
         debugPrint('  - Added category: ${category['name']}');
         successCount++;
       } catch (e) {
@@ -143,8 +147,9 @@ class DummyDataSeeder {
         failureCount++;
       }
     }
-    
-    debugPrint('Categories seeding completed: $successCount success, $failureCount failures');
+
+    debugPrint(
+        'Categories seeding completed: $successCount success, $failureCount failures');
   }
 
   /// Seed brands collection with fixed document IDs
@@ -222,38 +227,17 @@ class DummyDataSeeder {
         'isActive': true,
         'createdAt': Timestamp.now(),
       },
-      {
-        'id': 'brand_7',
-        'name': 'Samsung',
-        'image': 'assets/images/products/electronics/electronics_1.png',
-        'description': 'Global technology leader',
-        'website': 'https://www.samsung.com',
-        'isVerified': true,
-        'productCount': 0,
-        'isFeatured': false,
-        'isActive': true,
-        'createdAt': Timestamp.now(),
-      },
-      {
-        'id': 'brand_8',
-        'name': 'IKEA',
-        'image': 'assets/images/products/furniture/furniture_1.png',
-        'description': 'Swedish home furniture retailer',
-        'website': 'https://www.ikea.com',
-        'isVerified': true,
-        'productCount': 0,
-        'isFeatured': false,
-        'isActive': true,
-        'createdAt': Timestamp.now(),
-      },
     ];
 
     int successCount = 0;
     int failureCount = 0;
-    
+
     for (final brand in brands) {
       try {
-        await _firestore.collection('brands').doc(brand['id'] as String).set(brand);
+        await _firestore
+            .collection('brands')
+            .doc(brand['id'] as String)
+            .set(brand);
         debugPrint('  - Added brand: ${brand['name']}');
         successCount++;
       } catch (e) {
@@ -261,8 +245,9 @@ class DummyDataSeeder {
         failureCount++;
       }
     }
-    
-    debugPrint('Brands seeding completed: $successCount success, $failureCount failures');
+
+    debugPrint(
+        'Brands seeding completed: $successCount success, $failureCount failures');
   }
 
   /// Seed products collection with fixed document IDs
@@ -271,7 +256,8 @@ class DummyDataSeeder {
       // Get category and brand references for linking
       final categorySnapshot = await _firestore.collection('categories').get();
       final brandSnapshot = await _firestore.collection('brands').get();
-      debugPrint('Retrieved ${categorySnapshot.docs.length} categories and ${brandSnapshot.docs.length} brands');
+      debugPrint(
+          'Retrieved ${categorySnapshot.docs.length} categories and ${brandSnapshot.docs.length} brands');
 
       // Create maps for easy lookup
       final categoryMap = {
@@ -285,7 +271,8 @@ class DummyDataSeeder {
         {
           'id': 'prod_1',
           'title': 'Blue T-Shirt',
-          'description': 'Comfortable cotton blue t-shirt perfect for casual wear',
+          'description':
+              'Comfortable cotton blue t-shirt perfect for casual wear',
           'brand': 'Zara',
           'brandId': brandMap['Zara'],
           'categoryId': categoryMap['Clothes'],
@@ -363,7 +350,8 @@ class DummyDataSeeder {
         {
           'id': 'prod_3',
           'title': 'Sneakers',
-          'description': 'Comfortable running sneakers with excellent cushioning',
+          'description':
+              'Comfortable running sneakers with excellent cushioning',
           'brand': 'Nike',
           'brandId': brandMap['Nike'],
           'categoryId': categoryMap['Shoes'],
@@ -479,26 +467,72 @@ class DummyDataSeeder {
         },
         {
           'id': 'prod_6',
-          'title': 'Modern Sofa',
-          'description': 'Comfortable modern sofa with premium fabric and stylish design.',
-          'brand': 'IKEA',
-          'brandId': brandMap['IKEA'],
-          'categoryId': categoryMap['Furniture'],
-          'categoryName': 'Furniture',
-          'images': ['assets/images/products/furniture/furniture_1.png'],
+          'title': 'Red Dress',
+          'description': 'Elegant red dress perfect for special occasions',
+          'brand': 'H&M',
+          'brandId': brandMap['H&M'],
+          'categoryId': categoryMap['Clothes'],
+          'categoryName': 'Clothes',
+          'images': ['assets/images/products/clothes/clothes_2.png'],
           'variations': [
             {
               'id': 'var_6_1',
-              'size': 'Standard',
-              'color': 'Gray',
-              'price': 450.0,
-              'stock': 15,
+              'size': 'S',
+              'color': 'Red',
+              'price': 50,
+              'stock': 30,
+            },
+            {
+              'id': 'var_6_2',
+              'size': 'M',
+              'color': 'Red',
+              'price': 50,
+              'stock': 45,
+            },
+            {
+              'id': 'var_6_3',
+              'size': 'L',
+              'color': 'Red',
+              'price': 50,
+              'stock': 35,
             },
           ],
-          'tags': ['sofa', 'furniture', 'modern', 'comfortable'],
-          'rating': 4.6,
-          'reviewCount': 54,
+          'tags': ['dress', 'red', 'elegant', 'formal'],
+          'rating': 4.7,
+          'reviewCount': 89,
           'isFeatured': true,
+          'isActive': true,
+          'createdAt': Timestamp.now(),
+        },
+        {
+          'id': 'prod_7',
+          'title': 'Leather Belt',
+          'description': 'Genuine leather belt with classic buckle design',
+          'brand': 'Zara',
+          'brandId': brandMap['Zara'],
+          'categoryId': categoryMap['Clothes'],
+          'categoryName': 'Clothes',
+          'images': ['assets/images/products/accessories/accessories_1.png'],
+          'variations': [
+            {
+              'id': 'var_7_1',
+              'size': 'One Size',
+              'color': 'Black',
+              'price': 30,
+              'stock': 60,
+            },
+            {
+              'id': 'var_7_2',
+              'size': 'One Size',
+              'color': 'Brown',
+              'price': 30,
+              'stock': 55,
+            },
+          ],
+          'tags': ['belt', 'leather', 'accessory', 'classic'],
+          'rating': 4.5,
+          'reviewCount': 112,
+          'isFeatured': false,
           'isActive': true,
           'createdAt': Timestamp.now(),
         },
@@ -511,10 +545,13 @@ class DummyDataSeeder {
 
       for (final product in products) {
         try {
-          await _firestore.collection('products').doc(product['id'] as String).set(product);
+          await _firestore
+              .collection('products')
+              .doc(product['id'] as String)
+              .set(product);
           debugPrint('  - Added product: ${product['title']}');
           successCount++;
-          
+
           // Update brand product count
           final brandName = product['brand'] as String?;
           if (brandName != null) {
@@ -528,8 +565,9 @@ class DummyDataSeeder {
 
       // Update brand product counts
       await _updateBrandProductCounts(brandCountMap);
-      
-      debugPrint('Products seeding completed: $successCount success, $failureCount failures');
+
+      debugPrint(
+          'Products seeding completed: $successCount success, $failureCount failures');
     } catch (e) {
       debugPrint('Error in seedProducts: $e');
       rethrow;
@@ -539,17 +577,17 @@ class DummyDataSeeder {
   /// Update brand product counts after adding products
   Future<void> _updateBrandProductCounts(Map<String, int> brandCountMap) async {
     debugPrint('Updating brand product counts...');
-    
+
     try {
       final brandSnapshot = await _firestore.collection('brands').get();
-      
+
       int successCount = 0;
       int failureCount = 0;
-      
+
       for (final brandDoc in brandSnapshot.docs) {
         final brandName = brandDoc['name'] as String?;
         final productCount = brandCountMap[brandName] ?? 0;
-        
+
         try {
           await brandDoc.reference.update({'productCount': productCount});
           debugPrint('  - Updated $brandName product count: $productCount');
@@ -559,8 +597,9 @@ class DummyDataSeeder {
           failureCount++;
         }
       }
-      
-      debugPrint('Brand product count updates completed: $successCount success, $failureCount failures');
+
+      debugPrint(
+          'Brand product count updates completed: $successCount success, $failureCount failures');
     } catch (e) {
       debugPrint('Failed to update brand product counts: $e');
       debugPrint('Stack trace: ${StackTrace.current}');
@@ -570,13 +609,13 @@ class DummyDataSeeder {
   /// Clear all data (useful for testing)
   Future<void> clearAllData() async {
     debugPrint('=== Clearing All Data ===');
-    
+
     try {
       await _clearCollection('products');
       await _clearCollection('brands');
       await _clearCollection('categories');
       await _clearCollection('app_config');
-      
+
       debugPrint('=== Data Clearing Completed ===');
     } catch (e) {
       debugPrint('=== Data Clearing Failed ===');
@@ -588,9 +627,9 @@ class DummyDataSeeder {
   /// Clear a single collection
   Future<void> _clearCollection(String collectionName) async {
     debugPrint('Clearing $collectionName...');
-    
+
     final snapshot = await _firestore.collection(collectionName).get();
-    
+
     for (final doc in snapshot.docs) {
       try {
         await doc.reference.delete();
@@ -599,7 +638,7 @@ class DummyDataSeeder {
         debugPrint('  - Failed to delete ${doc.id}: $e');
       }
     }
-    
+
     debugPrint('$collectionName cleared.');
   }
 }

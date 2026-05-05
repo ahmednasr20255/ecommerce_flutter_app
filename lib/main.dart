@@ -40,6 +40,7 @@ import 'features/orders/screens/orders_screen.dart';
 import 'features/shop/screens/subcategories_screen.dart';
 import 'features/shop/screens/wishlist_screen.dart';
 import 'utils/theme/theme.dart';
+import 'data/seeder/dummy_data_seeder.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,7 +63,7 @@ void main() async {
       debugPrint('Firebase initialization failed: $e');
     }
   }
-  
+
   final firebaseFuture = initializeFirebase();
 
   // 3. Register core services immediately (don't wait for Firebase)
@@ -78,7 +79,19 @@ void main() async {
   await firebaseFuture;
   debugPrint('Firebase initialized successfully');
 
-  // 5. RUN APP immediately (no seeder delays)
+  // 5. Seed data if not already seeded
+  final box = GetStorage();
+  //box.remove('isSeeded');
+  if (!(box.read('isSeeded') ?? false)) {
+    debugPrint('Seeding data...');
+    await DummyDataSeeder().seedAllData();
+    box.write('isSeeded', true);
+    debugPrint('Seeding completed');
+  } else {
+    debugPrint('Seeding skipped (already done)');
+  }
+
+  // 6. RUN APP immediately (no seeder delays)
   runApp(const MyApp());
 }
 
