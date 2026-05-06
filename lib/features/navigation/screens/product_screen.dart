@@ -10,8 +10,8 @@ import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../home/controllers/home_controller.dart';
+import '../../home/widgets/banner_slider.dart';
 import '../../home/widgets/horizontal_categories.dart';
-import '../../home/widgets/home_carousel.dart';
 import '../../product/screens/product_detail_screen.dart';
 import '../../shop/screens/all_categories_screen.dart';
 import '../../shop/screens/all_products_screen.dart';
@@ -63,13 +63,7 @@ class ProductScreen extends GetView<HomeController> {
           const SizedBox(height: 16),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: THomeCarousel(
-              images: [
-                'assets/images/banners/banner1.jpg',
-                'assets/images/banners/banner2.jpg',
-                'assets/images/banners/banner3.jpg',
-              ],
-            ),
+            child: BannerSlider(),
           ),
           const SizedBox(height: 8),
           TSectionHeading(
