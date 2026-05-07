@@ -53,12 +53,12 @@ class _SortableProductsState extends State<SortableProducts> {
         break;
       case ProductSortOption.higherPrice:
         base.sort(
-          (a, b) => (b['price'] as double).compareTo(a['price'] as double),
+          (a, b) => ((b['price'] as num?)?.toDouble() ?? 0.0).compareTo((a['price'] as num?)?.toDouble() ?? 0.0),
         );
         break;
       case ProductSortOption.lowerPrice:
         base.sort(
-          (a, b) => (a['price'] as double).compareTo(b['price'] as double),
+          (a, b) => ((a['price'] as num?)?.toDouble() ?? 0.0).compareTo((b['price'] as num?)?.toDouble() ?? 0.0),
         );
         break;
       case ProductSortOption.sale:
@@ -81,7 +81,7 @@ class _SortableProductsState extends State<SortableProducts> {
           final da = _discountPercent(a);
           final db = _discountPercent(b);
           if (db != da) return db.compareTo(da);
-          return (a['price'] as double).compareTo(b['price'] as double);
+          return ((a['price'] as num?)?.toDouble() ?? 0.0).compareTo((b['price'] as num?)?.toDouble() ?? 0.0);
         });
         break;
     }
@@ -172,10 +172,12 @@ class _SortableProductsState extends State<SortableProducts> {
             itemBuilder: (context, index) {
               final p = sortedProducts[index];
               return ProductVerticalCard(
-                title: p['title'] as String,
-                brand: p['brand'] as String,
-                price: p['price'] as double,
-                image: p['image'] as String,
+                title: p['title'] as String? ?? '',
+                brand: p['brand'] as String? ?? '',
+                price: (p['price'] as num?)?.toDouble() ?? 0.0,
+                image: (p['images'] as List?)?.isNotEmpty == true 
+                    ? (p['images'] as List).first as String? ?? ''
+                    : '',
                 discountText: p['discount'] as String? ?? '',
                 productData: p,
                 onTap: () => Get.to(

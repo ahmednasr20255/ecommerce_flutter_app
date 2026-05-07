@@ -53,14 +53,14 @@ class ProfileScreen extends GetView<ProfileController> {
             children: [
               TPrimaryHeaderContainer(
                 child: Obx(() => TUserProfileTile(
-                  userName: controller.user!.displayName,
-                  userEmail: controller.user!.email,
-                  imageAsset: 'assets/images/placeholder.png',
-                  imageUrl: controller.user!.photoURL,
-                  onEditPressed: () => _showEditProfileDialog(),
-                  onImageTap: () => controller.pickAndUploadProfileImage(),
-                  isUploadingImage: controller.isUploadingImage,
-                )),
+                      userName: controller.user!.displayName,
+                      userEmail: controller.user!.email,
+                      imageAsset: 'assets/images/placeholder.png',
+                      imageUrl: controller.user!.photoURL,
+                      onEditPressed: () => _showEditProfileDialog(),
+                      onImageTap: () => controller.pickAndUploadProfileImage(),
+                      isUploadingImage: controller.isUploadingImage,
+                    )),
               ),
               const SizedBox(height: 20),
               TSettingsMenuTile(

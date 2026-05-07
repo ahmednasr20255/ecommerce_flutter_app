@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/appbar.dart';
 import '../../home/controllers/home_controller.dart';
 import '../models/brand_model.dart';
 import '../widgets/sortable_products.dart';
+import '../../../data/models/product_model.dart';
 
 /// Screen displaying products from a specific brand
 class BrandProductsScreen extends StatelessWidget {
@@ -15,9 +17,10 @@ class BrandProductsScreen extends StatelessWidget {
   final BrandModel brand;
 
   /// Filter products by brand name
-  List<Map<String, dynamic>> _getBrandProducts() {
-    return HomeController.allProducts
-        .where((product) => product['brand'] as String == brand.name)
+  List<ProductModel> _getBrandProducts() {
+    final homeController = Get.find<HomeController>();
+    return homeController.products
+        .where((product) => product.brand == brand.name)
         .toList();
   }
 
@@ -116,7 +119,7 @@ class BrandProductsScreen extends StatelessWidget {
           // Products Section
           Expanded(
             child: SortableProducts(
-              products: brandProducts,
+              products: brandProducts.map((p) => p.toFirestore()).toList(),
               title: brandProducts.isEmpty ? 'No Products Available' : null,
               showSortDropdown: brandProducts.isNotEmpty,
               padding: const EdgeInsets.symmetric(horizontal: 16),

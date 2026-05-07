@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../controllers/banner_controller.dart';
+import '../controllers/home_controller.dart';
 import '../../../data/models/banner_model.dart';
 
-/// Horizontal banner slider with dot indicators
-class BannerSlider extends StatelessWidget {
-  const BannerSlider({super.key});
+/// Horizontal banner slider with dot indicators using HomeController
+class BannerSliderNew extends StatelessWidget {
+  const BannerSliderNew({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(BannerController());
+    final controller = Get.find<HomeController>();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Obx(() {
       // Loading state
-      if (controller.isLoading.value) {
+      if (controller.isLoadingBanners.value) {
         return Container(
           height: 200,
           decoration: BoxDecoration(
@@ -28,9 +28,9 @@ class BannerSlider extends StatelessWidget {
           ),
         );
       }
-
+      
       // Empty state
-      if (!controller.hasBanners) {
+      if (controller.banners.isEmpty) {
         return Container(
           height: 200,
           decoration: BoxDecoration(
@@ -58,7 +58,7 @@ class BannerSlider extends StatelessWidget {
           ),
         );
       }
-
+      
       // Banner slider
       return Column(
         children: [
@@ -66,24 +66,28 @@ class BannerSlider extends StatelessWidget {
           SizedBox(
             height: 200,
             child: PageView.builder(
-              onPageChanged: controller.onPageChanged,
-              itemCount: controller.bannerCount,
+              controller: controller.pageController,
+              onPageChanged: (index) {
+                controller.currentBannerIndex.value = index;
+                controller.currentIndex.value = index;
+              },
+              itemCount: controller.banners.length,
               itemBuilder: (context, index) {
                 final banner = controller.banners[index];
                 return _BannerItem(
                   banner: banner,
-                  onTap: () => controller.navigateToBannerScreen(banner),
+                  onTap: () => _navigateToBannerScreen(banner),
                 );
               },
             ),
           ),
           
           // Dot indicators
-          if (controller.bannerCount > 1) ...[
+          if (controller.banners.length > 1) ...[
             const SizedBox(height: 16),
             _DotIndicators(
-              count: controller.bannerCount,
-              currentIndex: controller.currentPage.value,
+              count: controller.banners.length,
+              currentIndex: controller.currentBannerIndex.value,
             ),
           ],
         ],
@@ -146,20 +150,6 @@ class _BannerItem extends StatelessWidget {
                   ),
                 );
               },
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Container(
-                  color: colorScheme.surfaceContainerHighest,
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      value: loadingProgress.expectedTotalBytes != null
-                          ? loadingProgress.cumulativeBytesLoaded /
-                              loadingProgress.expectedTotalBytes!
-                          : null,
-                    ),
-                  ),
-                );
-              },
             ),
           ),
         ),
@@ -168,7 +158,7 @@ class _BannerItem extends StatelessWidget {
   }
 }
 
-/// Dot indicators for banner slider
+/// Dot indicators widget
 class _DotIndicators extends StatelessWidget {
   final int count;
   final int currentIndex;
@@ -185,21 +175,35 @@ class _DotIndicators extends StatelessWidget {
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(
-        count,
-        (index) => AnimatedContainer(
+      children: List.generate(count, (index) {
+        return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          height: 8,
-          width: currentIndex == index ? 24 : 8,
+          curve: Curves.easeInOut,
           decoration: BoxDecoration(
-            color: currentIndex == index
+            shape: BoxShape.circle,
+            color: index == currentIndex
                 ? colorScheme.primary
-                : colorScheme.outline,
-            borderRadius: BorderRadius.circular(4),
+                : colorScheme.primary.withValues(alpha: 0.3),
+            border: Border.all(
+              color: colorScheme.primary.withValues(alpha: 0.3),
+            ),
           ),
-        ),
-      ),
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: index == currentIndex ? colorScheme.primary : Colors.transparent,
+            ),
+          ),
+        );
+      }),
     );
   }
+}
+
+void _navigateToBannerScreen(BannerModel banner) {
+  // Navigate to banner details or products screen
+  // This can be implemented based on banner.targetUrl or banner.targetScreen
+  debugPrint('Banner tapped: ${banner.id} - ${banner.targetScreen}');
 }

@@ -19,10 +19,9 @@ class ProductVariation {
   });
 
   /// Create from Firestore document
-  factory ProductVariation.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+  factory ProductVariation.fromFirestore(Map<String, dynamic> data, String id) {
     return ProductVariation(
-      id: doc.id,
+      id: id,
       size: data['size'] as String? ?? '',
       color: data['color'] as String? ?? '',
       price: (data['price'] as num?)?.toDouble() ?? 0.0,
@@ -81,17 +80,16 @@ class ProductModel {
   });
 
   /// Create from Firestore document
-  factory ProductModel.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
-    
+  factory ProductModel.fromFirestore(Map<String, dynamic> data, String id) {
     // Parse variations
     final variationsData = data['variations'] as List? ?? [];
     final variations = variationsData
-        .map((v) => ProductVariation.fromFirestore(v as DocumentSnapshot))
+        .map((v) =>
+            ProductVariation.fromFirestore(v as Map<String, dynamic>, ''))
         .toList();
 
     return ProductModel(
-      id: doc.id,
+      id: id,
       title: data['title'] as String? ?? '',
       description: data['description'] as String? ?? '',
       brand: data['brand'] as String? ?? '',
@@ -123,13 +121,17 @@ class ProductModel {
       'isActive': isActive,
       'isFeatured': isFeatured,
       'createdAt': Timestamp.fromDate(createdAt),
-      'updatedAt': updatedAt != null ? Timestamp.fromDate(updatedAt!) : FieldValue.delete(),
+      'updatedAt': updatedAt != null
+          ? Timestamp.fromDate(updatedAt!)
+          : FieldValue.delete(),
     };
   }
 
   /// Get default variation (first variation)
-  ProductVariation get defaultVariation => variations.isNotEmpty ? variations.first : 
-    const ProductVariation(id: '', size: 'M', color: 'Black', price: 0.0, stock: 0);
+  ProductVariation get defaultVariation => variations.isNotEmpty
+      ? variations.first
+      : const ProductVariation(
+          id: '', size: 'M', color: 'Black', price: 0.0, stock: 0);
 
   /// Get minimum price from variations
   double get minPrice {

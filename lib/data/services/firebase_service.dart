@@ -35,13 +35,13 @@ class FirebaseService extends GetxService {
   @override
   Future<void> onInit() async {
     super.onInit();
-    
+
     // Prevent re-initialization
     if (_isInitialized) {
       debugPrint('FirebaseService already initialized - skipping');
       return;
     }
-    
+
     await _initializeServices();
     _isInitialized = true;
     debugPrint('FirebaseService initialized successfully');
@@ -66,7 +66,6 @@ class FirebaseService extends GetxService {
 
       // Set up auth state listener
       _setupAuthStateListener();
-
     } catch (e) {
       debugPrint('Error initializing Firebase services: $e');
       rethrow;
@@ -94,7 +93,7 @@ class FirebaseService extends GetxService {
       if (userDocExists) {
         // Update last login time in background
         unawaited(_userRepository.updateLastLogin());
-        
+
         // Load user-specific data in background
         unawaited(_loadUserData());
       } else {
@@ -131,11 +130,10 @@ class FirebaseService extends GetxService {
     try {
       // Clear local storage user session
       await _localStorage.clearUserSession();
-      
+
       // Clear repository caches
       _categoryRepository.clearCache();
       _brandRepository.clearCache();
-      _productRepository.clearCache();
     } catch (e) {
       debugPrint('Error clearing user data: $e');
     }
@@ -147,13 +145,14 @@ class FirebaseService extends GetxService {
       // Load categories and brands in parallel with timeout
       await Future.wait([
         _categoryRepository.getAllCategories().timeout(
-          const Duration(seconds: 10),
-          onTimeout: () => throw TimeoutException('Categories loading timeout'),
-        ),
+              const Duration(seconds: 10),
+              onTimeout: () =>
+                  throw TimeoutException('Categories loading timeout'),
+            ),
         _brandRepository.getAllBrands().timeout(
-          const Duration(seconds: 10),
-          onTimeout: () => throw TimeoutException('Brands loading timeout'),
-        ),
+              const Duration(seconds: 10),
+              onTimeout: () => throw TimeoutException('Brands loading timeout'),
+            ),
       ]);
       debugPrint('Essential data preloaded successfully');
     } on TimeoutException catch (e) {
@@ -195,14 +194,6 @@ class FirebaseService extends GetxService {
     if (isAuthenticated) {
       await _loadUserData();
     }
-  }
-
-  /// Clear all caches
-  Future<void> clearAllCaches() async {
-    _categoryRepository.clearCache();
-    _brandRepository.clearCache();
-    _productRepository.clearCache();
-    await _localStorage.clearCache();
   }
 
   /// Get app initialization status

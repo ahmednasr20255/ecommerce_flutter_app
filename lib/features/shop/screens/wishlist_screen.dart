@@ -89,11 +89,13 @@ class WishlistScreen extends GetView<WishlistController> {
             itemBuilder: (_, index) {
               final p = products[index];
               return TProductCardVertical(
-                title: p['title'] as String,
-                brand: p['brand'] as String,
-                price: p['price'] as double,
-                image: p['image'] as String,
-                discountText: p['discount'] as String,
+                title: p['title'] as String? ?? '',
+                brand: p['brand'] as String? ?? '',
+                price: (p['price'] as num?)?.toDouble() ?? 0.0,
+                image: (p['images'] as List?)?.isNotEmpty == true 
+                    ? (p['images'] as List).first as String? ?? ''
+                    : '',
+                discountText: p['discount'] as String? ?? '',
                 productData: p,
                 onTap: () => Get.to(
                   () => ProductDetailScreen.fromProduct(p),

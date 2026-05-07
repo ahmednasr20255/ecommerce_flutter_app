@@ -1,52 +1,45 @@
-/// Model for promotional banners
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class BannerModel {
   final String id;
   final String imageUrl;
-  final String targetScreen;
-  final bool active;
+  final String? title;
+  final String? targetScreen;
+  final bool isActive;
+  final DateTime createdAt;
 
-  BannerModel({
+  const BannerModel({
     required this.id,
     required this.imageUrl,
-    required this.targetScreen,
-    required this.active,
+    this.title,
+    this.targetScreen,
+    this.isActive = true,
+    required this.createdAt,
   });
 
-  /// Create BannerModel from Firestore document
-  factory BannerModel.fromFirestore(Map<String, dynamic> data, [String? id]) {
+  /// Firestore -> Model
+  factory BannerModel.fromFirestore(
+    Map<String, dynamic> data,
+    String id,
+  ) {
     return BannerModel(
-      id: id ?? data['id'] as String? ?? '',
-      imageUrl: data['imageUrl'] as String? ?? '',
-      targetScreen: data['targetScreen'] as String? ?? '',
-      active: data['active'] as bool? ?? false,
+      id: id,
+      imageUrl: data['imageUrl'] ?? '',
+      title: data['title'],
+      targetScreen: data['targetScreen'],
+      isActive: data['isActive'] ?? true,
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
 
-  /// Convert to Firestore document
+  /// Model -> Firestore
   Map<String, dynamic> toFirestore() {
     return {
-      'id': id,
       'imageUrl': imageUrl,
+      'title': title,
       'targetScreen': targetScreen,
-      'active': active,
+      'isActive': isActive,
+      'createdAt': Timestamp.fromDate(createdAt),
     };
   }
-
-  @override
-  String toString() {
-    return 'BannerModel(id: $id, imageUrl: $imageUrl, targetScreen: $targetScreen, active: $active)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is BannerModel &&
-        other.id == id &&
-        other.imageUrl == imageUrl &&
-        other.targetScreen == targetScreen &&
-        other.active == active;
-  }
-
-  @override
-  int get hashCode => id.hashCode ^ imageUrl.hashCode ^ targetScreen.hashCode ^ active.hashCode;
 }

@@ -1,63 +1,33 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/product_model.dart';
+import '../../../data/models/banner_model.dart';
+import '../../../data/repositories/product_repository.dart';
+import '../../../data/repositories/banner_repository.dart';
+
 class HomeController extends GetxController {
+  final ProductRepository productRepo = Get.find();
+  final BannerRepository bannerRepo = Get.find();
+
   final RxInt currentBannerIndex = 0.obs;
   final RxString searchQuery = ''.obs;
   final RxString selectedCategory = 'Clothes'.obs;
   final RxMap<String, List<String>> categoryImages =
       <String, List<String>>{}.obs;
 
-  static const List<Map<String, dynamic>> allProducts = [
-    {
-      'title': 'Blue T-Shirt',
-      'brand': 'Zara',
-      'price': 25.0,
-      'image': 'assets/images/products/clothes/clothes_1.png',
-      'discount': '-20%',
-    },
-    {
-      'title': 'Red Dress',
-      'brand': 'H&M',
-      'price': 50.0,
-      'image': 'assets/images/products/clothes/clothes_2.png',
-      'discount': '-15%',
-    },
-    {
-      'title': 'Sneakers',
-      'brand': 'Nike',
-      'price': 80.0,
-      'image': 'assets/images/products/shoes/shoes_1.png',
-      'discount': '-30%',
-    },
-    {
-      'title': 'Leather Belt',
-      'brand': 'Zara',
-      'price': 30.0,
-      'image': 'assets/images/products/accessories/accessories_1.png',
-      'discount': '-10%',
-    },
-    {
-      'title': 'Bluetooth Headset',
-      'brand': 'Apple',
-      'price': 95.0,
-      'image': 'assets/images/products/electronics/electronics_1.png',
-      'discount': '-18%',
-    },
-    {
-      'title': 'Skin Care Set',
-      'brand': 'Sephora',
-      'price': 42.0,
-      'image': 'assets/images/products/Beauty/beauty_1.png',
-      'discount': '-12%',
-    },
-    {
-      'title': 'Training Shorts',
-      'brand': 'Adidas',
-      'price': 35.0,
-      'image': 'assets/images/products/sports/sports_1.png',
-      'discount': '-22%',
-    },
-  ];
+  final RxList<ProductModel> products = <ProductModel>[].obs;
+  final RxBool isLoadingProducts = false.obs;
+
+  final RxList<BannerModel> banners = <BannerModel>[].obs;
+  final RxBool isLoadingBanners = false.obs;
+
+  final PageController pageController = PageController();
+  final RxInt currentIndex = 0.obs;
+
+  Timer? _bannerTimer;
 
   static const List<String> categories = [
     'Clothes',
@@ -67,6 +37,23 @@ class HomeController extends GetxController {
     'Beauty',
     'Sports',
   ];
+
+  @override
+  void onInit() {
+    super.onInit();
+
+    loadCategoryImages();
+    fetchProducts();
+    fetchBanners();
+    startAutoPlay();
+  }
+
+  @override
+  void onClose() {
+    _bannerTimer?.cancel();
+    pageController.dispose();
+    super.onClose();
+  }
 
   void onBannerChanged(int index) {
     currentBannerIndex.value = index;
@@ -80,51 +67,92 @@ class HomeController extends GetxController {
     searchQuery.value = value;
   }
 
-  List<Map<String, dynamic>> get filteredProducts {
+  List<ProductModel> get filteredProducts {
     final query = searchQuery.value.trim().toLowerCase();
-    if (query.isEmpty) return allProducts;
-    return allProducts.where((product) {
-      final title = (product['title'] as String).toLowerCase();
-      final brand = (product['brand'] as String).toLowerCase();
+    if (query.isEmpty) return products;
+
+    return products.where((product) {
+      final title = product.title.toLowerCase();
+      final brand = product.brand.toLowerCase();
       return title.contains(query) || brand.contains(query);
     }).toList();
   }
 
-  List<String> imagesForCategory(String category) {
-    return categoryImages[category] ?? const [];
-  }
+  void startAutoPlay() {
+    _bannerTimer?.cancel();
 
-  List<String> get currentCategoryImages =>
-      imagesForCategory(selectedCategory.value);
+    _bannerTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+      if (banners.isEmpty || !pageController.hasClients) return;
+
+      int nextPage = currentIndex.value + 1;
+
+      if (nextPage >= banners.length) {
+        nextPage = 0;
+      }
+
+      pageController.animateToPage(
+        nextPage,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeIn,
+      );
+
+      currentIndex.value = nextPage;
+    });
+  }
 
   void loadCategoryImages() {
     categoryImages.assignAll({
-      'Clothes': const [
+      'Clothes': [
         'assets/images/products/clothes/clothes_1.png',
         'assets/images/products/clothes/clothes_2.png',
       ],
-      'Electronics': const [
+      'Electronics': [
         'assets/images/products/electronics/electronics_1.png',
       ],
-      'Shoes': const [
+      'Shoes': [
         'assets/images/products/shoes/shoes_1.png',
       ],
-      'Accessories': const [
+      'Accessories': [
         'assets/images/products/accessories/accessories_1.png',
       ],
-      'Beauty': const [
+      'Beauty': [
         'assets/images/products/Beauty/beauty_1.png',
       ],
-      'Sports': const [
+      'Sports': [
         'assets/images/products/sports/sports_1.png',
       ],
     });
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    loadCategoryImages();
+  Future<void> fetchProducts() async {
+    try {
+      isLoadingProducts.value = true;
+
+      final result = await productRepo.getAllProducts();
+      products.assignAll(result);
+
+      debugPrint('[HOME] Products fetched: ${products.length}');
+    } catch (e) {
+      debugPrint('[HOME] Error fetching products: $e');
+      products.clear();
+    } finally {
+      isLoadingProducts.value = false;
+    }
+  }
+
+  Future<void> fetchBanners() async {
+    try {
+      isLoadingBanners.value = true;
+
+      final result = await bannerRepo.getAllBanners();
+      banners.assignAll(result);
+
+      debugPrint('[HOME] Banners fetched: ${banners.length}');
+    } catch (e) {
+      debugPrint('[HOME] Error fetching banners: $e');
+      banners.clear();
+    } finally {
+      isLoadingBanners.value = false;
+    }
   }
 }
-

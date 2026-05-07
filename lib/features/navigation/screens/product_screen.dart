@@ -10,12 +10,13 @@ import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../home/controllers/home_controller.dart';
-import '../../home/widgets/banner_slider.dart';
+import '../../home/widgets/banner_slider_new.dart';
 import '../../home/widgets/horizontal_categories.dart';
 import '../../product/screens/product_detail_screen.dart';
 import '../../shop/screens/all_categories_screen.dart';
 import '../../shop/screens/all_products_screen.dart';
 import '../../shop/screens/subcategories_screen.dart';
+import '../../../data/models/product_model.dart';
 
 /// Main home tab: discovery, categories, and popular products grid.
 class ProductScreen extends GetView<HomeController> {
@@ -63,7 +64,7 @@ class ProductScreen extends GetView<HomeController> {
           const SizedBox(height: 16),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: BannerSlider(),
+            child: BannerSliderNew(),
           ),
           const SizedBox(height: 8),
           TSectionHeading(
@@ -125,7 +126,7 @@ class ProductScreen extends GetView<HomeController> {
             padding: EdgeInsets.symmetric(horizontal: 20),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Align(
               alignment: Alignment.centerRight,
               child: TextButton(
@@ -142,13 +143,25 @@ class ProductScreen extends GetView<HomeController> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Obx(() {
+              // Show loading indicator for products
+              if (controller.isLoadingProducts.value) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              }
+              
               final filteredProducts = controller.filteredProducts;
               if (filteredProducts.isEmpty) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(
                     child: Text(
-                      'No products found for "${controller.searchQuery.value}"',
+                      controller.searchQuery.value.isEmpty 
+                          ? 'No products available'
+                          : 'No products found for "${controller.searchQuery.value}"',
                       style: theme.textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -160,17 +173,17 @@ class ProductScreen extends GetView<HomeController> {
                 itemBuilder: (_, index) {
                   final product = filteredProducts[index];
                   return TProductCardVertical(
-                    title: product['title'] as String,
-                    brand: product['brand'] as String,
-                    price: product['price'] as double,
-                    image: product['image'] as String,
-                    discountText: product['discount'] as String,
-                    productData: product,
+                    title: product.title,
+                    brand: product.brand,
+                    price: product.minPrice,
+                    image: product.images.isNotEmpty ? product.images.first : '',
+                    discountText: '', // No discount info available in current ProductModel
+                    productData: product.toFirestore(),
                     onTap: () => Get.to(
-                      () => ProductDetailScreen.fromProduct(product),
+                      () => ProductDetailScreen.fromProduct(product.toFirestore()),
                     ),
                     onAddToCart: () =>
-                        ProductScreen._addProductMapToCart(context, product),
+                        ProductScreen._addProductToCart(context, product),
                   );
                 },
               );
@@ -182,37 +195,28 @@ class ProductScreen extends GetView<HomeController> {
     );
   }
 
-  static void _addProductMapToCart(
-      BuildContext context, Map<String, dynamic> p) {
+  static void _addProductToCart(
+      BuildContext context, ProductModel product) {
     if (!Get.isRegistered<CartController>()) {
       CartBinding().dependencies();
     }
     final cart = Get.find<CartController>();
-    final title = p['title'] as String;
-    final image = p['image'] as String;
-    final brand = p['brand'] as String;
-    final price = p['price'] as double;
     const size = 'M';
     const color = 'Black';
-    final id = '$title|$size|$color|$image';
+    final image = product.images.isNotEmpty ? product.images.first : '';
+    final id = '${product.title}|$size|$color|$image';
     cart.addOrIncrementLine(
       CartLineItem(
         id: id,
         image: image,
-        brand: brand,
-        title: title,
+        brand: product.brand,
+        title: product.title,
         size: size,
         color: color,
-        unitPrice: price,
+        unitPrice: product.minPrice,
         quantity: 1,
       ),
     );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Added "$title" to cart'),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
+    Get.snackbar('Added to Cart', '${product.title} added to cart');
   }
 }

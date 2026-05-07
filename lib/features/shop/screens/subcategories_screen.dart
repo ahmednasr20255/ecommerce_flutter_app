@@ -124,7 +124,7 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
   late final Future<List<Map<String, dynamic>>> _productsFuture =
       widget.showAllProducts
           ? Future.value(
-              List<Map<String, dynamic>>.from(HomeController.allProducts),
+              Get.find<HomeController>().products.map((p) => p.toFirestore()).toList(),
             )
           : _loadProductsForCategory(widget.category ?? 'Clothes');
 
