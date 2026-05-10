@@ -14,6 +14,8 @@ import '../widgets/t_product_reviews_section.dart';
 import '../widgets/t_rating_and_share.dart';
 import 'product_reviews_screen.dart';
 import '../widgets/t_variation_choice_chips_section.dart';
+import '../../../common/widgets/products/main_product_image.dart';
+import '../../shop/controllers/images_controller.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
@@ -47,7 +49,12 @@ class ProductDetailScreen extends StatefulWidget {
   final List<String>? colorOptions;
   final List<String>? sizeOptions;
 
-  static const List<String> _defaultColors = ['Black', 'Navy', 'Graphite', 'White'];
+  static const List<String> _defaultColors = [
+    'Black',
+    'Navy',
+    'Graphite',
+    'White'
+  ];
   static const List<String> _defaultSizes = ['S', 'M', 'L', 'XL'];
 
   static const String _defaultDescription =
@@ -59,28 +66,40 @@ class ProductDetailScreen extends StatefulWidget {
 
   /// Builds detail view from a catalog `product` map (`title`, `brand`, `price`, `image`, `discount`, etc.).
   factory ProductDetailScreen.fromProduct(Map<String, dynamic> product) {
-    final image = product['image'] as String;
-    final discount = product['discount'] as String? ?? '';
-    final colors = (product['colors'] as List<dynamic>?)?.cast<String>();
-    final sizes = (product['sizes'] as List<dynamic>?)?.cast<String>();
+    final image = product['image']?.toString() ?? '';
+
+    final discount = product['discount']?.toString() ?? '';
+
+    final colors = (product['colors'] as List<dynamic>?)
+        ?.map((e) => e.toString())
+        .toList();
+
+    final sizes =
+        (product['sizes'] as List<dynamic>?)?.map((e) => e.toString()).toList();
+
+    final price = (product['price'] ?? 0).toDouble();
+
     return ProductDetailScreen(
-      title: product['title'] as String,
-      brand: product['brand'] as String,
-      price: product['price'] as double,
+      title: product['title']?.toString() ?? '',
+      brand: product['brand']?.toString() ?? '',
+      price: price,
       originalPrice: _originalPriceFromDiscount(
-        product['price'] as double,
+        price,
         discount,
       ),
-      images: [image],
+      images: image.isNotEmpty
+          ? [image]
+          : ['assets/images/products/clothes/clothes_1.png'],
       discountLabel: discount.isEmpty ? null : discount,
       productData: product,
-      description: product['description'] as String?,
+      description: product['description']?.toString(),
       colorOptions: colors,
       sizeOptions: sizes,
     );
   }
 
-  static double _originalPriceFromDiscount(double salePrice, String discountText) {
+  static double _originalPriceFromDiscount(
+      double salePrice, String discountText) {
     final match = RegExp(r'(\d+)').firstMatch(discountText);
     if (match == null) return salePrice * 1.25;
     final pct = int.tryParse(match.group(1)!) ?? 0;
@@ -97,8 +116,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late int _selectedColorIndex;
   late int _selectedSizeIndex;
 
-  List<String> get _images =>
-      widget.images.isNotEmpty ? widget.images : ['assets/images/products/clothes/clothes_1.png'];
+  List<String> get _images => widget.images.isNotEmpty
+      ? widget.images
+      : ['assets/images/products/clothes/clothes_1.png'];
 
   List<String> get _colors =>
       widget.colorOptions != null && widget.colorOptions!.isNotEmpty
@@ -118,9 +138,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
+
     _selectedImageIndex = 0;
     _selectedColorIndex = 0;
     _selectedSizeIndex = 0;
+
+    // 1.
+    if (!Get.isRegistered<ImagesController>()) {
+      Get.put(ImagesController(), permanent: true);
+    }
+
+    final imagesController = Get.find<ImagesController>();
+
+    // 2.
+    if (_images.isNotEmpty) {
+      imagesController.productImages.assignAll(_images);
+      imagesController.selectedImage.value = _images.first;
+    }
   }
 
   void _syncSelectionBounds() {
@@ -187,14 +221,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Positioned.fill(
                     child: ColoredBox(
                       color: colorScheme.surfaceContainerHighest,
-                      child: Image.asset(
-                        _images[_selectedImageIndex.clamp(0, _images.length - 1)],
+                      child: MainProductImage(
+                        height: double.infinity,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
-                          Icons.image_not_supported_outlined,
-                          size: 64,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
                       ),
                     ),
                   ),
@@ -209,7 +238,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Positioned(
                     top: topInset + 8,
                     right: 8,
-                    child: _FavoriteOverlayButton(productData: widget.productData),
+                    child:
+                        _FavoriteOverlayButton(productData: widget.productData),
                   ),
                 ],
               ),
@@ -220,7 +250,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ? TProductImageSlider(
                       imagePaths: _images,
                       selectedIndex: _selectedImageIndex,
-                      onImageSelected: (i) => setState(() => _selectedImageIndex = i),
+                      onImageSelected: (i) =>
+                          setState(() => _selectedImageIndex = i),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -247,14 +278,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   TVariationChoiceChipsSection(
                     label: 'Color',
                     options: _colors,
-                    selectedIndex: _selectedColorIndex.clamp(0, _colors.length - 1),
+                    selectedIndex:
+                        _selectedColorIndex.clamp(0, _colors.length - 1),
                     onSelected: (i) => setState(() => _selectedColorIndex = i),
                   ),
                   const SizedBox(height: 22),
                   TVariationChoiceChipsSection(
                     label: 'Size',
                     options: _sizes,
-                    selectedIndex: _selectedSizeIndex.clamp(0, _sizes.length - 1),
+                    selectedIndex:
+                        _selectedSizeIndex.clamp(0, _sizes.length - 1),
                     onSelected: (i) => setState(() => _selectedSizeIndex = i),
                   ),
                   const SizedBox(height: 28),

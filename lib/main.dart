@@ -8,6 +8,7 @@ import '../config/firebase_options.dart';
 import 'data/repositories/user_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/services/auth_service.dart';
+import 'features/shop/controllers/images_controller.dart';
 
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/bindings/auth_binding.dart';
@@ -39,6 +40,8 @@ import 'features/orders/screens/order_details_screen.dart';
 import 'features/orders/screens/orders_screen.dart';
 import 'features/shop/screens/subcategories_screen.dart';
 import 'features/shop/screens/wishlist_screen.dart';
+import 'features/shop/screens/product_detail_screen.dart';
+import 'features/shop/bindings/product_binding.dart';
 import 'utils/theme/theme.dart';
 import 'data/seeder/dummy_data_seeder.dart';
 
@@ -91,7 +94,10 @@ void main() async {
     debugPrint('Seeding skipped (already done)');
   }
 
-  // 6. RUN APP immediately (no seeder delays)
+  // 6. Register global controllers
+  Get.put(ImagesController(), permanent: true);
+  
+  // 7. RUN APP immediately (no seeder delays)
   runApp(const MyApp());
 }
 
@@ -231,6 +237,11 @@ class MyApp extends StatelessWidget {
             );
           },
           bindings: [WishlistBinding(), CartBinding()],
+        ),
+        GetPage(
+          name: '/product-detail',
+          page: () => const ProductDetailScreen(),
+          binding: ProductBinding(),
         ),
       ],
     );

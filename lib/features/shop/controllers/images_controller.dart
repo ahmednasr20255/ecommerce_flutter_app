@@ -12,35 +12,38 @@ class ImagesController extends GetxController {
   /// Collect images from ProductModel
   void collectProductImages(ProductModel product) {
     final Set<String> uniqueImages = <String>{};
-    
+
     // Add first image from images list as thumbnail
     if (product.images.isNotEmpty) {
       uniqueImages.add(product.images.first);
     }
-    
-    // Add all product images
+
+    // Add all product images safely
     for (final image in product.images) {
       if (image.isNotEmpty) {
         uniqueImages.add(image);
       }
     }
-    
+
     // Add variation images
     for (final variation in product.variations) {
-      if (variation.image != null && variation.image!.isNotEmpty) {
-        uniqueImages.add(variation.image!);
+      final variationImage = variation.image;
+
+      if (variationImage != null && variationImage.isNotEmpty) {
+        uniqueImages.add(variationImage);
       }
     }
-    
+
     // Update reactive state
     productImages.assignAll(uniqueImages.toList());
-    
+
     // Auto-select first image safely
     if (selectedImage.value.isEmpty && productImages.isNotEmpty) {
       selectedImage.value = productImages.first;
     }
-    
-    debugPrint('ImagesController: Collected ${productImages.length} unique images');
+
+    debugPrint(
+        'ImagesController: Collected ${productImages.length} unique images');
   }
 
   /// Select a specific image
@@ -60,7 +63,7 @@ class ImagesController extends GetxController {
 
   /// Get current selected image
   String get currentImage => selectedImage.value;
-  
+
   /// Get all available images
   List<String> get images => productImages.toList();
 }
