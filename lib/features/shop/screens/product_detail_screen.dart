@@ -32,6 +32,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (_images.isNotEmpty) {
       imagesController.productImages.assignAll(_images);
       imagesController.selectedImage.value = _images.first;
+      
+      // Debug logs
+      debugPrint('PRODUCT IMAGES: $_images');
+      debugPrint('CONTROLLER IMAGES: ${imagesController.productImages}');
+      debugPrint('IMAGES COUNT: ${imagesController.productImages.length}');
     }
   }
 
@@ -58,6 +63,84 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             MainProductImage(
               height: 300,
               borderRadius: 12,
+            ),
+            
+            SizedBox(height: 16),
+            
+            // Product thumbnails gallery
+            GetBuilder<ImagesController>(
+              builder: (controller) {
+                final productImages = controller.productImages;
+                final currentImage = controller.currentImage;
+                
+                if (productImages.isEmpty) {
+                  return const SizedBox(height: 80);
+                }
+                
+                return SizedBox(
+                  height: 80,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: productImages.length,
+                    itemBuilder: (context, index) {
+                      final imageUrl = productImages[index];
+                      final isSelected = imageUrl == currentImage;
+                      
+                      return GestureDetector(
+                        onTap: () {
+                          controller.selectImage(imageUrl);
+                        },
+                        child: Container(
+                          width: 70,
+                          height: 70,
+                          margin: EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isSelected 
+                                    ? Colors.blue 
+                                    : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: imageUrl.startsWith('http')
+                                ? Image.network(
+                                    imageUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) {
+                                      return Container(
+                                        color: theme.colorScheme.surfaceContainerHighest,
+                                        child: Icon(
+                                          Icons.image_not_supported_outlined,
+                                          size: 24,
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : Image.asset(
+                                    imageUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) {
+                                      return Container(
+                                        color: theme.colorScheme.surfaceContainerHighest,
+                                        child: Icon(
+                                          Icons.image_not_supported_outlined,
+                                          size: 24,
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
             ),
             
             SizedBox(height: 24),

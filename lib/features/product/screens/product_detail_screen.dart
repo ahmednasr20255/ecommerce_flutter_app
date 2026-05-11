@@ -64,9 +64,34 @@ class ProductDetailScreen extends StatefulWidget {
       'Machine wash cold with like colors; tumble dry low. Imported. '
       'Our commitment: if you are not satisfied, contact support within 30 days for a hassle-free return.';
 
-  /// Builds detail view from a catalog `product` map (`title`, `brand`, `price`, `image`, `discount`, etc.).
+  /// Builds detail view from a catalog `product` map (`title`, `brand`, `price`, `images`, `discount`, etc.).
   factory ProductDetailScreen.fromProduct(Map<String, dynamic> product) {
-    final image = product['image']?.toString() ?? '';
+    // Get images array from product data
+    final List<String> productImages = [];
+    if (product['images'] is List) {
+      productImages.addAll((product['images'] as List).map((e) => e.toString()).toList());
+    } else if (product['image']?.toString().isNotEmpty == true) {
+      productImages.add(product['image'].toString());
+    }
+    
+    // Fallback to default image if no images found
+    if (productImages.isEmpty) {
+      productImages.add('assets/images/products/clothes/clothes_1.png');
+    }
+
+    // Safe price extraction logic
+    double extractedPrice = 0;
+    if (product['price'] != null) {
+      extractedPrice = (product['price'] as num).toDouble();
+    } else if (product['variations'] is List &&
+        (product['variations'] as List).isNotEmpty) {
+      final firstVariation = (product['variations'] as List).first;
+
+      if (firstVariation is Map &&
+          firstVariation['price'] != null) {
+        extractedPrice = (firstVariation['price'] as num).toDouble();
+      }
+    }
 
     final discount = product['discount']?.toString() ?? '';
 
@@ -77,19 +102,15 @@ class ProductDetailScreen extends StatefulWidget {
     final sizes =
         (product['sizes'] as List<dynamic>?)?.map((e) => e.toString()).toList();
 
-    final price = (product['price'] ?? 0).toDouble();
-
     return ProductDetailScreen(
       title: product['title']?.toString() ?? '',
       brand: product['brand']?.toString() ?? '',
-      price: price,
+      price: extractedPrice,
       originalPrice: _originalPriceFromDiscount(
-        price,
+        extractedPrice,
         discount,
       ),
-      images: image.isNotEmpty
-          ? [image]
-          : ['assets/images/products/clothes/clothes_1.png'],
+      images: productImages,
       discountLabel: discount.isEmpty ? null : discount,
       productData: product,
       description: product['description']?.toString(),
@@ -115,6 +136,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late int _selectedImageIndex;
   late int _selectedColorIndex;
   late int _selectedSizeIndex;
+  late final ImagesController imagesController;
 
   List<String> get _images => widget.images.isNotEmpty
       ? widget.images
@@ -143,17 +165,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _selectedColorIndex = 0;
     _selectedSizeIndex = 0;
 
-    // 1.
     if (!Get.isRegistered<ImagesController>()) {
       Get.put(ImagesController(), permanent: true);
     }
 
-    final imagesController = Get.find<ImagesController>();
+    imagesController = Get.find<ImagesController>();
 
-    // 2.
-    if (_images.isNotEmpty) {
-      imagesController.productImages.assignAll(_images);
-      imagesController.selectedImage.value = _images.first;
+    // IMPORTANT FIX
+    final images = widget.images;
+
+    debugPrint('=== PRODUCT IMAGES ===');
+    debugPrint(images.toString());
+
+    if (images.isNotEmpty) {
+      imagesController.productImages.assignAll(images);
+      imagesController.selectedImage.value = images.first;
     }
   }
 
@@ -247,12 +273,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: _images.length > 1
-                  ? TProductImageSlider(
-                      imagePaths: _images,
-                      selectedIndex: _selectedImageIndex,
-                      onImageSelected: (i) =>
-                          setState(() => _selectedImageIndex = i),
-                    )
+                  ? const TProductImageSlider()
                   : const SizedBox.shrink(),
             ),
             Padding(

@@ -40,7 +40,7 @@ import 'features/orders/screens/order_details_screen.dart';
 import 'features/orders/screens/orders_screen.dart';
 import 'features/shop/screens/subcategories_screen.dart';
 import 'features/shop/screens/wishlist_screen.dart';
-import 'features/shop/screens/product_detail_screen.dart';
+import 'features/product/screens/product_detail_screen.dart';
 import 'features/shop/bindings/product_binding.dart';
 import 'utils/theme/theme.dart';
 import 'data/seeder/dummy_data_seeder.dart';
@@ -240,7 +240,13 @@ class MyApp extends StatelessWidget {
         ),
         GetPage(
           name: '/product-detail',
-          page: () => const ProductDetailScreen(),
+          page: () => const ProductDetailScreen(
+            title: '',
+            brand: '',
+            price: 0.0,
+            originalPrice: 0.0,
+            images: ['assets/images/products/clothes/clothes_1.png'],
+          ),
           binding: ProductBinding(),
         ),
       ],

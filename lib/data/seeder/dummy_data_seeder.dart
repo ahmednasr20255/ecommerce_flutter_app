@@ -277,7 +277,10 @@ class DummyDataSeeder {
           'brandId': brandMap['Zara'],
           'categoryId': categoryMap['Clothes'],
           'categoryName': 'Clothes',
-          'images': ['assets/images/products/clothes/clothes_1.png'],
+          'images': [
+            'assets/images/products/clothes/clothes_1.png',
+            'assets/images/products/clothes/clothes_3.png'
+          ],
           'variations': [
             {
               'id': 'var_1_1',

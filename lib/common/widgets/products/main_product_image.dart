@@ -45,6 +45,11 @@ class MainProductImage extends StatelessWidget {
           child: Obx(() {
             final currentImage = Get.find<ImagesController>().currentImage;
             
+            debugPrint('=== MAIN PRODUCT IMAGE UPDATE ===');
+            debugPrint('Current Image: $currentImage');
+            debugPrint('Is Empty: ${currentImage.isEmpty}');
+            debugPrint('Starts with HTTP: ${currentImage.startsWith('http')}');
+            
             return currentImage.isEmpty
                 ? Container(
                     color: colorScheme.surfaceContainerHighest,
@@ -76,7 +81,12 @@ class MainProductImage extends StatelessWidget {
                     : Image.asset(
                         currentImage,
                         fit: fit,
-                        errorBuilder: (_, __, ___) {
+                        errorBuilder: (_, error, stack) {
+                          debugPrint('=== IMAGE.ASSET ERROR ===');
+                          debugPrint('Error: $error');
+                          debugPrint('Stack: $stack');
+                          debugPrint('Image Path: $currentImage');
+                          
                           return Container(
                             color: colorScheme.surfaceContainerHighest,
                             child: Center(
