@@ -25,7 +25,7 @@ class ProductVariation {
       size: data['size'] as String? ?? '',
       color: data['color'] as String? ?? '',
       price: (data['price'] as num?)?.toDouble() ?? 0.0,
-      stock: data['stock'] as int? ?? 0,
+      stock: (data['stock'] as num?)?.toInt() ?? 0,
       image: data['image'] as String?,
     );
   }

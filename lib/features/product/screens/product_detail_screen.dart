@@ -5,6 +5,7 @@ import '../../cart/bindings/cart_binding.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/models/cart_line_item.dart';
 import '../../shop/controllers/wishlist_controller.dart';
+import '../../shop/controllers/variation_controller.dart';
 import '../data/product_reviews_content.dart';
 import '../widgets/t_expandable_product_description.dart';
 import '../widgets/t_product_detail_bottom_bar.dart';
@@ -83,6 +84,9 @@ class ProductDetailScreen extends StatefulWidget {
     double extractedPrice = 0;
     if (product['price'] != null) {
       extractedPrice = (product['price'] as num).toDouble();
+      debugPrint('=== PRODUCT DETAIL PRICE EXTRACTION ===');
+      debugPrint('Product: ${product['title']}');
+      debugPrint('Direct Price: $extractedPrice');
     } else if (product['variations'] is List &&
         (product['variations'] as List).isNotEmpty) {
       final firstVariation = (product['variations'] as List).first;
@@ -90,8 +94,14 @@ class ProductDetailScreen extends StatefulWidget {
       if (firstVariation is Map &&
           firstVariation['price'] != null) {
         extractedPrice = (firstVariation['price'] as num).toDouble();
+        debugPrint('=== PRODUCT DETAIL PRICE EXTRACTION ===');
+        debugPrint('Product: ${product['title']}');
+        debugPrint('Variation Price: $extractedPrice');
+        debugPrint('First Variation: $firstVariation');
       }
     }
+    
+    debugPrint('FINAL EXTRACTED PRICE for ${product['title']}: $extractedPrice');
 
     final discount = product['discount']?.toString() ?? '';
 
@@ -137,6 +147,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late int _selectedColorIndex;
   late int _selectedSizeIndex;
   late final ImagesController imagesController;
+  late final VariationController variationController;
 
   List<String> get _images => widget.images.isNotEmpty
       ? widget.images
@@ -169,18 +180,88 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       Get.put(ImagesController(), permanent: true);
     }
 
-    imagesController = Get.find<ImagesController>();
+    if (!Get.isRegistered<VariationController>()) {
+      Get.put(VariationController(), permanent: true);
+    }
 
-    // IMPORTANT FIX
+    imagesController = Get.find<ImagesController>();
+    variationController = Get.find<VariationController>();
+
+    // Initialize with product data
     final images = widget.images;
+    final variations = _extractVariationsFromProductData();
 
     debugPrint('=== PRODUCT IMAGES ===');
     debugPrint(images.toString());
+    debugPrint('=== PRODUCT VARIATIONS ===');
+    debugPrint('Variations count: ${variations.length}');
 
-    if (images.isNotEmpty) {
-      imagesController.productImages.assignAll(images);
-      imagesController.selectedImage.value = images.first;
+    // Initialize VariationController
+    variationController.initializeProduct(
+      variations: variations,
+      productImages: images,
+    );
+
+    // Initialize ImagesController with productImages + variation images (no duplicates)
+    final Set<String> allImages = <String>{};
+    
+    // Add all product images
+    allImages.addAll(images);
+    
+    // Add variation images (avoid duplicates)
+    for (final variation in variations) {
+      final variationImage = variation['image']?.toString();
+      if (variationImage != null && variationImage.isNotEmpty) {
+        allImages.add(variationImage);
+      }
     }
+    
+    if (allImages.isNotEmpty) {
+      imagesController.productImages.assignAll(allImages.toList());
+      
+      // Use variation image if available, otherwise use first product image
+      final initialImage = variationController.currentImage.isNotEmpty 
+          ? variationController.currentImage 
+          : allImages.first;
+      
+      imagesController.selectedImage.value = initialImage;
+      
+      debugPrint('=== IMAGES CONTROLLER INITIALIZED ===');
+      debugPrint('Total Unique Images: ${allImages.length}');
+      debugPrint('Initial Image: $initialImage');
+    }
+
+    // Sync variation image with ImagesController when variation changes
+    ever(variationController.selectedImage, (String newImage) {
+      if (newImage.isNotEmpty) {
+        imagesController.selectedImage.value = newImage;
+        debugPrint('=== SYNCED VARIATION IMAGE ===');
+        debugPrint('New Image: $newImage');
+      }
+    });
+  }
+
+  List<Map<String, dynamic>> _extractVariationsFromProductData() {
+    final List<Map<String, dynamic>> variations = [];
+    
+    // Extract variations from productData if available
+    if (widget.productData != null && 
+        widget.productData!['variations'] != null && 
+        widget.productData!['variations'] is List) {
+      final variationsList = widget.productData!['variations'] as List;
+      for (final variation in variationsList) {
+        if (variation is Map<String, dynamic>) {
+          variations.add(variation);
+        }
+      }
+    }
+    
+    debugPrint('=== EXTRACTED VARIATIONS ===');
+    for (int i = 0; i < variations.length; i++) {
+      debugPrint('Variation $i: ${variations[i]}');
+    }
+    
+    return variations;
   }
 
   void _syncSelectionBounds() {
@@ -200,10 +281,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       CartBinding().dependencies();
     }
     final cart = Get.find<CartController>();
-    final size = _sizes[_selectedSizeIndex.clamp(0, _sizes.length - 1)];
-    final color = _colors[_selectedColorIndex.clamp(0, _colors.length - 1)];
-    final image = _images[_selectedImageIndex.clamp(0, _images.length - 1)];
+    
+    // Use ONLY VariationController data (single source of truth)
+    final size = variationController.currentSize;
+    final color = variationController.currentColor;
+    final image = variationController.currentImage;
+    final price = variationController.currentPrice;
+    
     final id = '${widget.title}|$size|$color|$image';
+    
+    debugPrint('=== ADDING TO CART ===');
+    debugPrint('Size: $size');
+    debugPrint('Color: $color');
+    debugPrint('Image: $image');
+    debugPrint('Price: $price');
+    
     cart.addOrIncrementLine(
       CartLineItem(
         id: id,
@@ -212,7 +304,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         title: widget.title,
         size: size,
         color: color,
-        unitPrice: widget.price,
+        unitPrice: price,
         quantity: 1,
       ),
     );
@@ -230,10 +322,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
-      bottomNavigationBar: TProductDetailBottomBar(
-        unitPrice: widget.price,
+      bottomNavigationBar: Obx(() => TProductDetailBottomBar(
+        unitPrice: variationController.currentPrice,
         onAddToCart: _addToCartAndNavigate,
-      ),
+      )),
       body: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: scrollBottomPad),
         child: Column(
@@ -287,30 +379,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onShare: () {},
                   ),
                   const SizedBox(height: 20),
-                  TProductMetaData(
+                  Obx(() => TProductMetaData(
                     title: widget.title,
                     brand: widget.brand,
-                    price: widget.price,
-                    originalPrice: widget.originalPrice,
-                    stockStatus: widget.stockStatus,
+                    price: variationController.currentPrice,
+                    originalPrice: variationController.currentPrice * 1.2,
+                    stockStatus: variationController.isInStock 
+                        ? 'In stock' 
+                        : 'Out of stock',
                     discountLabel: widget.discountLabel,
-                  ),
+                  )),
                   const SizedBox(height: 28),
-                  TVariationChoiceChipsSection(
+                  Obx(() => TVariationChoiceChipsSection(
                     label: 'Color',
-                    options: _colors,
-                    selectedIndex:
-                        _selectedColorIndex.clamp(0, _colors.length - 1),
-                    onSelected: (i) => setState(() => _selectedColorIndex = i),
-                  ),
+                    options: variationController.getAvailableColors(),
+                    selectedIndex: variationController.getAvailableColors().indexOf(variationController.currentColor).clamp(0, variationController.getAvailableColors().length - 1),
+                    onSelected: (index) {
+                      final colors = variationController.getAvailableColors();
+                      if (index >= 0 && index < colors.length) {
+                        variationController.selectColor(colors[index]);
+                      }
+                    },
+                  )),
                   const SizedBox(height: 22),
-                  TVariationChoiceChipsSection(
+                  Obx(() => TVariationChoiceChipsSection(
                     label: 'Size',
-                    options: _sizes,
-                    selectedIndex:
-                        _selectedSizeIndex.clamp(0, _sizes.length - 1),
-                    onSelected: (i) => setState(() => _selectedSizeIndex = i),
-                  ),
+                    options: variationController.getAvailableSizes(),
+                    selectedIndex: variationController.getAvailableSizes().indexOf(variationController.currentSize).clamp(0, variationController.getAvailableSizes().length - 1),
+                    onSelected: (index) {
+                      final sizes = variationController.getAvailableSizes();
+                      if (index >= 0 && index < sizes.length) {
+                        variationController.selectSize(sizes[index]);
+                      }
+                    },
+                  )),
                   const SizedBox(height: 28),
                   TExpandableProductDescription(text: _description),
                   const SizedBox(height: 28),

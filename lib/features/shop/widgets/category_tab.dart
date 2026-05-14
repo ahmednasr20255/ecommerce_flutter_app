@@ -154,10 +154,24 @@ class CategoryTab extends StatelessWidget {
             itemCount: products.length,
             itemBuilder: (_, index) {
               final p = products[index];
+              
+              // Safe price extraction logic (same as ProductDetailScreen)
+              double extractedPrice = 0;
+              if (p['price'] != null) {
+                extractedPrice = (p['price'] as num).toDouble();
+              } else if (p['variations'] is List &&
+                  (p['variations'] as List).isNotEmpty) {
+                final firstVariation = (p['variations'] as List).first;
+                if (firstVariation is Map &&
+                    firstVariation['price'] != null) {
+                  extractedPrice = (firstVariation['price'] as num).toDouble();
+                }
+              }
+              
               return TProductCardVertical(
                 title: p['title'] as String,
                 brand: p['brand'] as String,
-                price: p['price'] as double,
+                price: extractedPrice,
                 image: p['image'] as String,
                 discountText: p['discount'] as String,
                 productData: p,

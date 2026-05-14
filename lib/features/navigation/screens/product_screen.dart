@@ -172,15 +172,40 @@ class ProductScreen extends GetView<HomeController> {
                 itemCount: filteredProducts.length,
                 itemBuilder: (_, index) {
                   final product = filteredProducts[index];
+                  final productData = product.toFirestore();
+                  
+                  // Safe price extraction logic (same as ProductDetailScreen)
+                  double extractedPrice = 0;
+                  if (productData['price'] != null) {
+                    extractedPrice = (productData['price'] as num).toDouble();
+                    debugPrint('=== HOME SCREEN PRICE EXTRACTION ===');
+                    debugPrint('Product: ${product.title}');
+                    debugPrint('Direct Price: $extractedPrice');
+                  } else if (productData['variations'] is List &&
+                      (productData['variations'] as List).isNotEmpty) {
+                    final firstVariation = (productData['variations'] as List).first;
+                    if (firstVariation is Map &&
+                        firstVariation['price'] != null) {
+                      extractedPrice = (firstVariation['price'] as num).toDouble();
+                      debugPrint('=== HOME SCREEN PRICE EXTRACTION ===');
+                      debugPrint('Product: ${product.title}');
+                      debugPrint('Variation Price: $extractedPrice');
+                      debugPrint('First Variation: $firstVariation');
+                    }
+                  }
+                  
+                  debugPrint('Final Extracted Price for ${product.title}: $extractedPrice');
+                  debugPrint('Product MinPrice: ${product.minPrice}');
+                  
                   return TProductCardVertical(
                     title: product.title,
                     brand: product.brand,
-                    price: product.minPrice,
+                    price: extractedPrice > 0 ? extractedPrice : product.minPrice,
                     image: product.images.isNotEmpty ? product.images.first : '',
                     discountText: '', // No discount info available in current ProductModel
-                    productData: product.toFirestore(),
+                    productData: productData,
                     onTap: () => Get.to(
-                      () => ProductDetailScreen.fromProduct(product.toFirestore()),
+                      () => ProductDetailScreen.fromProduct(productData),
                     ),
                     onAddToCart: () =>
                         ProductScreen._addProductToCart(context, product),
@@ -204,6 +229,21 @@ class ProductScreen extends GetView<HomeController> {
     const size = 'M';
     const color = 'Black';
     final image = product.images.isNotEmpty ? product.images.first : '';
+    final productData = product.toFirestore();
+    
+    // Safe price extraction logic (same as ProductDetailScreen)
+    double extractedPrice = 0;
+    if (productData['price'] != null) {
+      extractedPrice = (productData['price'] as num).toDouble();
+    } else if (productData['variations'] is List &&
+        (productData['variations'] as List).isNotEmpty) {
+      final firstVariation = (productData['variations'] as List).first;
+      if (firstVariation is Map &&
+          firstVariation['price'] != null) {
+        extractedPrice = (firstVariation['price'] as num).toDouble();
+      }
+    }
+    
     final id = '${product.title}|$size|$color|$image';
     cart.addOrIncrementLine(
       CartLineItem(
@@ -213,7 +253,7 @@ class ProductScreen extends GetView<HomeController> {
         title: product.title,
         size: size,
         color: color,
-        unitPrice: product.minPrice,
+        unitPrice: extractedPrice > 0 ? extractedPrice : product.minPrice,
         quantity: 1,
       ),
     );

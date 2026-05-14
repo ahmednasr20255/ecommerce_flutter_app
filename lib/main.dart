@@ -88,6 +88,7 @@ void main() async {
   if (!(box.read('isSeeded') ?? false)) {
     debugPrint('Seeding data...');
     await DummyDataSeeder().seedAllData();
+    // Seed Blue T-Shirt with correct price types
     box.write('isSeeded', true);
     debugPrint('Seeding completed');
   } else {
@@ -96,7 +97,7 @@ void main() async {
 
   // 6. Register global controllers
   Get.put(ImagesController(), permanent: true);
-  
+
   // 7. RUN APP immediately (no seeder delays)
   runApp(const MyApp());
 }

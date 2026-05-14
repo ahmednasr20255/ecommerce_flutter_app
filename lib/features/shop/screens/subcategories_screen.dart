@@ -279,7 +279,21 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
                             child: HorizontalProductCard(
                               title: p['title'] as String,
                               brand: p['brand'] as String,
-                              price: p['price'] as double,
+                              price: () {
+                                // Safe price extraction logic (same as ProductDetailScreen)
+                                double extractedPrice = 0;
+                                if (p['price'] != null) {
+                                  extractedPrice = (p['price'] as num).toDouble();
+                                } else if (p['variations'] is List &&
+                                    (p['variations'] as List).isNotEmpty) {
+                                  final firstVariation = (p['variations'] as List).first;
+                                  if (firstVariation is Map &&
+                                      firstVariation['price'] != null) {
+                                    extractedPrice = (firstVariation['price'] as num).toDouble();
+                                  }
+                                }
+                                return extractedPrice;
+                              }(),
                               image: p['image'] as String,
                               saleBadgeText:
                                   discount.isEmpty ? 'SALE' : discount,
@@ -312,7 +326,20 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
     final title = p['title'] as String;
     final image = p['image'] as String;
     final brand = p['brand'] as String;
-    final price = p['price'] as double;
+    
+    // Safe price extraction logic (same as ProductDetailScreen)
+    double extractedPrice = 0;
+    if (p['price'] != null) {
+      extractedPrice = (p['price'] as num).toDouble();
+    } else if (p['variations'] is List &&
+        (p['variations'] as List).isNotEmpty) {
+      final firstVariation = (p['variations'] as List).first;
+      if (firstVariation is Map &&
+          firstVariation['price'] != null) {
+        extractedPrice = (firstVariation['price'] as num).toDouble();
+      }
+    }
+    
     const size = 'M';
     const color = 'Black';
     final id = '$title|$size|$color|$image';
@@ -324,7 +351,7 @@ class _SubcategoriesScreenState extends State<SubcategoriesScreen> {
         title: title,
         size: size,
         color: color,
-        unitPrice: price,
+        unitPrice: extractedPrice,
         quantity: 1,
       ),
     );
