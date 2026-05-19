@@ -379,16 +379,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onShare: () {},
                   ),
                   const SizedBox(height: 20),
-                  Obx(() => TProductMetaData(
+                  TProductMetaData(
                     title: widget.title,
                     brand: widget.brand,
-                    price: variationController.currentPrice,
-                    originalPrice: variationController.currentPrice * 1.2,
-                    stockStatus: variationController.isInStock 
-                        ? 'In stock' 
-                        : 'Out of stock',
                     discountLabel: widget.discountLabel,
-                  )),
+                  ),
                   const SizedBox(height: 28),
                   Obx(() => TVariationChoiceChipsSection(
                     label: 'Color',
