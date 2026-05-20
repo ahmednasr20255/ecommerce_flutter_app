@@ -50,9 +50,13 @@ class ImagesController extends GetxController {
   void selectImage(String image) {
     if (productImages.contains(image)) {
       selectedImage.value = image;
+      update();
       debugPrint('ImagesController: Selected image: $image');
     }
   }
+
+  /// Currently selected product image (detail hero, viewer, thumbnails).
+  String get selectedProductImage => selectedImage.value;
 
   /// Reset controller state
   void reset() {

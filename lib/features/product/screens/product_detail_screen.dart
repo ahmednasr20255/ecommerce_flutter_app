@@ -15,7 +15,7 @@ import '../widgets/t_product_reviews_section.dart';
 import '../widgets/t_rating_and_share.dart';
 import 'product_reviews_screen.dart';
 import '../widgets/t_variation_choice_chips_section.dart';
-import '../../../common/widgets/products/main_product_image.dart';
+import '../widgets/t_product_detail_main_image.dart';
 import '../../shop/controllers/images_controller.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -339,8 +339,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Positioned.fill(
                     child: ColoredBox(
                       color: colorScheme.surfaceContainerHighest,
-                      child: MainProductImage(
-                        height: double.infinity,
+                      child: const TProductDetailMainImage(
                         fit: BoxFit.cover,
                       ),
                     ),

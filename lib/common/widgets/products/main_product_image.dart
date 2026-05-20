@@ -44,12 +44,12 @@ class MainProductImage extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           child: Obx(() {
             final currentImage = Get.find<ImagesController>().currentImage;
-            
+
             debugPrint('=== MAIN PRODUCT IMAGE UPDATE ===');
             debugPrint('Current Image: $currentImage');
             debugPrint('Is Empty: ${currentImage.isEmpty}');
             debugPrint('Starts with HTTP: ${currentImage.startsWith('http')}');
-            
+
             return currentImage.isEmpty
                 ? Container(
                     color: colorScheme.surfaceContainerHighest,
@@ -86,7 +86,7 @@ class MainProductImage extends StatelessWidget {
                           debugPrint('Error: $error');
                           debugPrint('Stack: $stack');
                           debugPrint('Image Path: $currentImage');
-                          
+
                           return Container(
                             color: colorScheme.surfaceContainerHighest,
                             child: Center(

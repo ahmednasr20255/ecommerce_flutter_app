@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../shop/controllers/images_controller.dart';
+import 't_product_image_content.dart';
 
 /// Horizontal thumbnail strip for product images using ImagesController.
 class TProductImageSlider extends StatelessWidget {
@@ -22,7 +23,7 @@ class TProductImageSlider extends StatelessWidget {
       builder: (controller) {
         final productImages = controller.productImages;
         final currentImage = controller.currentImage;
-        
+
         if (productImages.isEmpty) {
           return const SizedBox.shrink();
         }
@@ -37,16 +38,18 @@ class TProductImageSlider extends StatelessWidget {
             itemBuilder: (context, index) {
               final imageUrl = productImages[index];
               final isSelected = imageUrl == currentImage;
-              
+
               return GestureDetector(
                 onTap: () {
                   debugPrint('=== THUMBNAIL TAP ===');
                   debugPrint('Tapped Image: $imageUrl');
-                  debugPrint('Before selection - Current: ${controller.currentImage}');
-                  
+                  debugPrint(
+                      'Before selection - Current: ${controller.currentImage}');
+
                   controller.selectImage(imageUrl);
-                  
-                  debugPrint('After selection - Current: ${controller.currentImage}');
+
+                  debugPrint(
+                      'After selection - Current: ${controller.currentImage}');
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
@@ -63,23 +66,11 @@ class TProductImageSlider extends StatelessWidget {
                     color: colorScheme.surfaceContainerHighest,
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: imageUrl.startsWith('http')
-                    ? Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
-                          Icons.image_not_supported_outlined,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      )
-                    : Image.asset(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
-                          Icons.image_not_supported_outlined,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                  child: TProductImageContent(
+                    imagePath: imageUrl,
+                    fit: BoxFit.cover,
+                    placeholderIconSize: 28,
+                  ),
                 ),
               );
             },
