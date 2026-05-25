@@ -95,6 +95,12 @@ void main() async {
     debugPrint('Seeding skipped (already done)');
   }
 
+  const blueTShirtPatchKey = 'blueTShirtColorsAndSizes_v2';
+  if (!(box.read(blueTShirtPatchKey) ?? false)) {
+    await DummyDataSeeder().ensureBlueTShirtHasAllSizes();
+    box.write(blueTShirtPatchKey, true);
+  }
+
   // 6. Register global controllers
   Get.put(ImagesController(), permanent: true);
 

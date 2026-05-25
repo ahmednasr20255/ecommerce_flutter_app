@@ -23,6 +23,8 @@ class TVariationChoiceChipsSection extends StatelessWidget {
 
     if (options.isEmpty) return const SizedBox.shrink();
 
+    final isColorSection = label == 'Color';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,8 +35,11 @@ class TVariationChoiceChipsSection extends StatelessWidget {
           runSpacing: 8,
           children: List.generate(options.length, (i) {
             final selected = i == selectedIndex;
+            final chipLabel = isColorSection
+                ? _capitalizeColorLabel(options[i])
+                : options[i];
             return ChoiceChip(
-              label: Text(options[i]),
+              label: Text(chipLabel),
               selected: selected,
               onSelected: (value) {
                 if (value) onSelected(i);
@@ -59,4 +64,9 @@ class TVariationChoiceChipsSection extends StatelessWidget {
       ],
     );
   }
+}
+
+String _capitalizeColorLabel(String value) {
+  if (value.isEmpty) return value;
+  return value[0].toUpperCase() + value.substring(1).toLowerCase();
 }

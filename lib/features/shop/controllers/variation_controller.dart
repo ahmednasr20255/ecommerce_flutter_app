@@ -86,10 +86,24 @@ class VariationController extends GetxController {
     _matchByColorAndSize();
   }
 
-  /// MATCH BY COLOR ONLY (IMPORTANT FIX)
+  /// MATCH BY COLOR (keeps current size when possible)
   void _matchByColor() {
+    if (selectedSize.value.isNotEmpty) {
+      final sized = variations.firstWhereOrNull(
+        (v) =>
+            (v['color'] ?? '').toString().toLowerCase() ==
+                selectedColor.value &&
+            (v['size'] ?? '').toString().toUpperCase() == selectedSize.value,
+      );
+      if (sized != null) {
+        selectVariation(sized);
+        return;
+      }
+    }
+
     final matched = variations.firstWhereOrNull(
-      (v) => (v['color'] ?? '').toString().toLowerCase() == selectedColor.value,
+      (v) =>
+          (v['color'] ?? '').toString().toLowerCase() == selectedColor.value,
     );
 
     if (matched != null) {
@@ -125,28 +139,48 @@ class VariationController extends GetxController {
     productImages.clear();
   }
 
-  /// AVAILABLE COLORS
-  List<String> getAvailableColors() {
-    final Set<String> colors = {};
+  /// AVAILABLE SIZES (for the currently selected color, when set)
+  List<String> getAvailableSizes() {
+    final Set<String> sizes = {};
+    final colorFilter = selectedColor.value;
 
     for (final v in variations) {
+      if (colorFilter.isNotEmpty) {
+        final c = (v['color'] ?? '').toString().toLowerCase();
+        if (c != colorFilter) continue;
+      }
+      final s = v['size']?.toString();
+      if (s != null && s.isNotEmpty) sizes.add(s.toUpperCase());
+    }
+
+    final list = sizes.toList();
+    const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'ONE SIZE'];
+    list.sort((a, b) {
+      final ia = order.indexOf(a);
+      final ib = order.indexOf(b);
+      if (ia == -1 && ib == -1) return a.compareTo(b);
+      if (ia == -1) return 1;
+      if (ib == -1) return -1;
+      return ia.compareTo(ib);
+    });
+    return list;
+  }
+
+  /// AVAILABLE COLORS (for the currently selected size, when set)
+  List<String> getAvailableColors() {
+    final Set<String> colors = {};
+    final sizeFilter = selectedSize.value;
+
+    for (final v in variations) {
+      if (sizeFilter.isNotEmpty) {
+        final s = (v['size'] ?? '').toString().toUpperCase();
+        if (s != sizeFilter) continue;
+      }
       final c = v['color']?.toString();
-      if (c != null) colors.add(c.toLowerCase());
+      if (c != null && c.isNotEmpty) colors.add(c.toLowerCase());
     }
 
     return colors.toList();
-  }
-
-  /// AVAILABLE SIZES
-  List<String> getAvailableSizes() {
-    final Set<String> sizes = {};
-
-    for (final v in variations) {
-      final s = v['size']?.toString();
-      if (s != null) sizes.add(s.toUpperCase());
-    }
-
-    return sizes.toList();
   }
 
   bool get isInStock => selectedStock.value > 0;

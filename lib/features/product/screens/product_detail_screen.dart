@@ -202,6 +202,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       productImages: images,
     );
 
+    if (variations.isEmpty) {
+      variationController.selectedColor.value = _colors.first.toLowerCase();
+      variationController.selectedSize.value = _sizes.first.toUpperCase();
+      variationController.selectedPrice.value = widget.price;
+      if (images.isNotEmpty) {
+        variationController.selectedImage.value = images.first;
+      }
+    }
+
     // Initialize ImagesController with productImages + variation images (no duplicates)
     final Set<String> allImages = <String>{};
     
@@ -250,8 +259,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         widget.productData!['variations'] is List) {
       final variationsList = widget.productData!['variations'] as List;
       for (final variation in variationsList) {
-        if (variation is Map<String, dynamic>) {
-          variations.add(variation);
+        if (variation is Map) {
+          variations.add(Map<String, dynamic>.from(variation));
         }
       }
     }
@@ -274,6 +283,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (_selectedImageIndex >= _images.length) {
       _selectedImageIndex = 0;
     }
+  }
+
+  List<String> _effectiveColorOptions() {
+    final fromVariations = variationController.getAvailableColors();
+    if (fromVariations.isNotEmpty) return fromVariations;
+    return _colors.map((c) => c.toLowerCase()).toList();
+  }
+
+  List<String> _effectiveSizeOptions() {
+    final fromVariations = variationController.getAvailableSizes();
+    if (fromVariations.isNotEmpty) return fromVariations;
+    return _sizes.map((s) => s.toUpperCase()).toList();
+  }
+
+  int _chipSelectedIndex(List<String> options, String current) {
+    if (options.isEmpty) return 0;
+    final normalized = current.toLowerCase();
+    final idx = options.indexWhere((o) => o.toLowerCase() == normalized);
+    return idx >= 0 ? idx : 0;
   }
 
   void _addToCartAndNavigate() {
@@ -384,29 +412,39 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     discountLabel: widget.discountLabel,
                   ),
                   const SizedBox(height: 28),
-                  Obx(() => TVariationChoiceChipsSection(
-                    label: 'Color',
-                    options: variationController.getAvailableColors(),
-                    selectedIndex: variationController.getAvailableColors().indexOf(variationController.currentColor).clamp(0, variationController.getAvailableColors().length - 1),
-                    onSelected: (index) {
-                      final colors = variationController.getAvailableColors();
-                      if (index >= 0 && index < colors.length) {
-                        variationController.selectColor(colors[index]);
-                      }
-                    },
-                  )),
+                  Obx(() {
+                    final colors = _effectiveColorOptions();
+                    return TVariationChoiceChipsSection(
+                      label: 'Color',
+                      options: colors,
+                      selectedIndex: _chipSelectedIndex(
+                        colors,
+                        variationController.currentColor,
+                      ),
+                      onSelected: (index) {
+                        if (index >= 0 && index < colors.length) {
+                          variationController.selectColor(colors[index]);
+                        }
+                      },
+                    );
+                  }),
                   const SizedBox(height: 22),
-                  Obx(() => TVariationChoiceChipsSection(
-                    label: 'Size',
-                    options: variationController.getAvailableSizes(),
-                    selectedIndex: variationController.getAvailableSizes().indexOf(variationController.currentSize).clamp(0, variationController.getAvailableSizes().length - 1),
-                    onSelected: (index) {
-                      final sizes = variationController.getAvailableSizes();
-                      if (index >= 0 && index < sizes.length) {
-                        variationController.selectSize(sizes[index]);
-                      }
-                    },
-                  )),
+                  Obx(() {
+                    final sizes = _effectiveSizeOptions();
+                    return TVariationChoiceChipsSection(
+                      label: 'Size',
+                      options: sizes,
+                      selectedIndex: _chipSelectedIndex(
+                        sizes,
+                        variationController.currentSize,
+                      ),
+                      onSelected: (index) {
+                        if (index >= 0 && index < sizes.length) {
+                          variationController.selectSize(sizes[index]);
+                        }
+                      },
+                    );
+                  }),
                   const SizedBox(height: 28),
                   TExpandableProductDescription(text: _description),
                   const SizedBox(height: 28),

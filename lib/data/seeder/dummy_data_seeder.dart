@@ -8,6 +8,121 @@ import 'package:flutter/foundation.dart';
 class DummyDataSeeder {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  /// Blue T-Shirt: Blue / Red / Black × S, M, L, XL.
+  static const List<Map<String, dynamic>> blueTShirtVariations = [
+    {
+      'id': 'var_1_1',
+      'size': 'S',
+      'color': 'Blue',
+      'price': 25.0,
+      'stock': 50,
+      'image': 'assets/images/products/clothes/clothes_1.png',
+    },
+    {
+      'id': 'var_1_2',
+      'size': 'M',
+      'color': 'Blue',
+      'price': 25.0,
+      'stock': 75,
+      'image': 'assets/images/products/clothes/clothes_1.png',
+    },
+    {
+      'id': 'var_1_3',
+      'size': 'L',
+      'color': 'Blue',
+      'price': 25.0,
+      'stock': 60,
+      'image': 'assets/images/products/clothes/clothes_1.png',
+    },
+    {
+      'id': 'var_1_4',
+      'size': 'XL',
+      'color': 'Blue',
+      'price': 25.0,
+      'stock': 40,
+      'image': 'assets/images/products/clothes/clothes_1.png',
+    },
+    {
+      'id': 'var_1_5',
+      'size': 'S',
+      'color': 'Red',
+      'price': 27.0,
+      'stock': 30,
+      'image': 'assets/images/products/clothes/clothes_4.png',
+    },
+    {
+      'id': 'var_1_6',
+      'size': 'M',
+      'color': 'Red',
+      'price': 27.0,
+      'stock': 35,
+      'image': 'assets/images/products/clothes/clothes_4.png',
+    },
+    {
+      'id': 'var_1_7',
+      'size': 'L',
+      'color': 'Red',
+      'price': 27.0,
+      'stock': 28,
+      'image': 'assets/images/products/clothes/clothes_4.png',
+    },
+    {
+      'id': 'var_1_8',
+      'size': 'XL',
+      'color': 'Red',
+      'price': 27.0,
+      'stock': 22,
+      'image': 'assets/images/products/clothes/clothes_4.png',
+    },
+    {
+      'id': 'var_1_9',
+      'size': 'S',
+      'color': 'Black',
+      'price': 29.0,
+      'stock': 20,
+      'image': 'assets/images/products/clothes/clothes_5.png',
+    },
+    {
+      'id': 'var_1_10',
+      'size': 'M',
+      'color': 'Black',
+      'price': 29.0,
+      'stock': 25,
+      'image': 'assets/images/products/clothes/clothes_5.png',
+    },
+    {
+      'id': 'var_1_11',
+      'size': 'L',
+      'color': 'Black',
+      'price': 29.0,
+      'stock': 18,
+      'image': 'assets/images/products/clothes/clothes_5.png',
+    },
+    {
+      'id': 'var_1_12',
+      'size': 'XL',
+      'color': 'Black',
+      'price': 29.0,
+      'stock': 15,
+      'image': 'assets/images/products/clothes/clothes_5.png',
+    },
+  ];
+
+  /// Updates [prod_1] variations in Firestore (sizes + colors).
+  Future<void> ensureBlueTShirtHasAllSizes() async {
+    try {
+      await _firestore.collection('products').doc('prod_1').set(
+        {'variations': blueTShirtVariations},
+        SetOptions(merge: true),
+      );
+      debugPrint(
+        'Blue T-Shirt variations patched (Blue/Red/Black × S/M/L/XL)',
+      );
+    } catch (e) {
+      debugPrint('Blue T-Shirt patch skipped: $e');
+    }
+  }
+
   /// Main method to seed all data to Firestore (production-safe)
   Future<void> seedAllData() async {
     debugPrint('=== Starting Production-Safe Firebase Data Seeding ===');
@@ -283,32 +398,7 @@ class DummyDataSeeder {
             'assets/images/products/clothes/clothes_4.png',
             'assets/images/products/clothes/clothes_5.png',
           ],
-          'variations': [
-            {
-              'id': 'var_1_1',
-              'size': 'S',
-              'color': 'Blue',
-              'price': 25.0,
-              'stock': 50,
-              'image': 'assets/images/products/clothes/clothes_1.png',
-            },
-            {
-              'id': 'var_1_2',
-              'size': 'S',
-              'color': 'Red',
-              'price': 27.0,
-              'stock': 30,
-              'image': 'assets/images/products/clothes/clothes_4.png',
-            },
-            {
-              'id': 'var_1_3',
-              'size': 'S',
-              'color': 'Black',
-              'price': 29.0,
-              'stock': 20,
-              'image': 'assets/images/products/clothes/clothes_5.png',
-            },
-          ],
+          'variations': blueTShirtVariations,
           'tags': ['t-shirt', 'cotton', 'casual', 'blue'],
           'rating': 4.5,
           'reviewCount': 128,

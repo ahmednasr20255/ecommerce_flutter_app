@@ -27,7 +27,7 @@ class AllCategoriesScreen extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final categoryController = Get.find<CategoryController>();
-    final categories = categoryController.getCategories().map((cat) => cat.name).toList();
+    categoryController.getCategories();
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -76,33 +76,63 @@ class AllCategoriesScreen extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(
-              height: 104,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                itemCount: categories.length,
-                itemBuilder: (context, index) {
-                  final name = categories[index];
-                  final icon = _icons[name] ?? Icons.category_rounded;
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      right: index < categories.length - 1 ? 16 : 0,
-                    ),
-                    child: TVerticalImageText(
-                      label: name,
-                      icon: icon,
-                      size: 64,
-                      spacing: 10,
-                      onTap: () => Get.to(
-                        () => SubcategoriesScreen(category: name),
+            Obx(() {
+              if (categoryController.isLoading &&
+                  !categoryController.hasCategories) {
+                return const SizedBox(
+                  height: 104,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              final categories = categoryController.sortedCategories
+                  .map((cat) => cat.name)
+                  .toList();
+
+              if (categories.isEmpty) {
+                return SizedBox(
+                  height: 104,
+                  child: Center(
+                    child: Text(
+                      categoryController.errorMessage.isNotEmpty
+                          ? categoryController.errorMessage
+                          : 'No categories available',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
+                  ),
+                );
+              }
+
+              return SizedBox(
+                height: 104,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+                  itemCount: categories.length,
+                  itemBuilder: (context, index) {
+                    final name = categories[index];
+                    final icon = _icons[name] ?? Icons.category_rounded;
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        right: index < categories.length - 1 ? 16 : 0,
+                      ),
+                      child: TVerticalImageText(
+                        label: name,
+                        icon: icon,
+                        size: 64,
+                        spacing: 10,
+                        onTap: () => Get.to(
+                          () => SubcategoriesScreen(category: name),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            }),
             SizedBox(height: 24 + bottom),
           ],
         ),
